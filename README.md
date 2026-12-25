@@ -4,7 +4,7 @@
 
 Canon Cast aims to turn individual AI productivity into repeatable team delivery. A team should be able to trace a problem through decisions, coordinated work and rollout, then use evidence to improve both the product and how the team delivers it.
 
-This repository captures product discovery. It contains no implementation, connected integrations or pilot results.
+This repository contains product discovery and a runnable rehearsal of one read-only refinement brief. It uses synthetic data only. There are no connected integrations or pilot results.
 
 | Start here | What it covers |
 | --- | --- |
@@ -15,3 +15,59 @@ This repository captures product discovery. It contains no implementation, conne
 **Recommended next step** — In week one, convene one pod, choose a Jira queue and reconstruct five recent refinement decisions from approved snapshots. Agree on the readiness rubric and baseline before generating any briefs.
 
 For future contributors and agents, keep owner requirements separate from design proposals. Record a decision with its rationale, evidence, approver and date when a proposal is accepted. Keep raw team data out of this repository.
+
+## Run the rehearsal
+
+Install Node.js 22 or newer with npm. From the repository root run
+
+```sh
+npm ci
+npm run check
+npm run build
+npm test
+npm run demo
+```
+
+The last two commands rebuild automatically. The demo needs no credentials or network. Look for **blocked**. Compare the ticket's editor-only scope with the viewer request in the comment. Each citation such as `[comment-6@1#Scope]` gives the source ID, revision and field in [the fixture](fixtures/export.ts). A human verifies the claims, decides readiness and handles any posting or status change separately.
+
+## Where things live
+
+```text
+docs/                   Product, architecture and pilot plan
+fixtures/export.ts      Synthetic ticket, comment and study excerpt
+src/
+  demo.ts               Host that supplies the grant and wires two calls
+  kernel.ts             Versioned plugin contract and invocation checks
+  domain.ts             Snapshot, scoped context and brief types
+  plugins/
+    intake.ts           Integration and knowledge context
+    brief.ts            Refinement rules and reporting
+test/pilot.test.ts      End-to-end examples and denial cases
+```
+
+This single npm package uses strict TypeScript and the Node test runner, with no runtime dependencies. The kernel checks a supplied actor, scope, revision and capability on each call. Both first-party plugins use the same interface. The domain has no runtime or plugin dependencies. The remaining [architecture responsibilities](docs/architecture.md) can wait until a trial shows a need.
+
+The host and compiled plugins are trusted. Scope labels simulate access checks in memory. There is no authentication, plugin isolation, persistent audit history or live retrieval. Use only synthetic fixtures. Each field holds one statement per source. Different strings flag a possible conflict, and missing fields prompt clarification. Presence cannot establish factual accuracy or testability.
+
+## Try another plugin
+
+For a plain-text preview, add this after the existing imports and calls in `src/demo.ts` and rerun `npm run demo`. It reuses the existing rendering grant and shows only the proposed disposition. Reviewers still need the full cited brief.
+
+```ts
+import type { Plugin } from "./kernel.js";
+import type { Context } from "./domain.js";
+
+const preview: Plugin<Context, string> = {
+  api: 1,
+  id: "preview",
+  capability: "brief.render",
+  run(input) {
+    return invoke(reviewer, briefing, input).proposal;
+  }
+};
+console.log(invoke(reviewer, preview, context));
+```
+
+## Next MVP slice
+
+Add a second synthetic snapshot that resolves the export conflict. Show the changed conclusion with both revisions and test that newly restricted evidence stays hidden. Keep the human decision and the [pilot clearance and measurement gates](docs/pilot.md) in place.
