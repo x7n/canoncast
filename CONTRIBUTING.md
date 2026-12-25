@@ -40,7 +40,7 @@ Codex reviewer and live GitHub state. No hooks or new CI credentials are needed.
    changes first and keep untrusted builds in isolated environments without
    credentials. Never run review in privileged PR workflows.
 2. Fetch and integrate current origin/main. Commit in a clean branch. Run
-   `npm run review` before push. It checks the full delta with context in a
+   `node scripts/review.mjs` before push. It checks the full delta with context in a
    fresh session. No cached verdict, checkbox or GitHub approval replaces it.
    For unavailable review, binary or oversized changes, stop and consult the
    maintainer. Split large changes where possible.
@@ -71,3 +71,8 @@ proceeding. Inspect package scripts and test changes for weakened checks.
 If GitHub omits PR associations (possible for forks), stop. A maintainer can
 inspect and republish the branch internally after establishing trust, then
 repeat all steps on a new PR. Never copy a prior verdict.
+
+Invoke Node directly from a trusted shell at the checkout root. Use a trusted
+PATH for Node, Git, gh and Codex, outside the checkout and dependency trees.
+Avoid npm wrappers which prepend node_modules/.bin. The verifier assumes an
+uncompromised local machine, CLI configuration, Git metadata and credentials.

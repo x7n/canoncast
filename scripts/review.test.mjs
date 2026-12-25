@@ -67,8 +67,13 @@ test('symlink invocation still validates arguments', t => {
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   const link = join(dir, 'review.mjs')
   symlinkSync(join(import.meta.dirname, 'review.mjs'), link)
-  assert.throws(() => execFileSync(process.execPath, [link, 'invalid'], { stdio: 'pipe' }),
-    /Usage: node/)
+  for (const flags of [[], ['--preserve-symlinks-main']]) {
+    assert.throws(() => execFileSync(process.execPath, [...flags, link, 'invalid'], { stdio: 'pipe' }),
+      /Usage: node/)
+  }
+  assert.throws(() => execFileSync(process.execPath, [link], {
+    stdio: 'pipe', env: { PATH: '/tmp/node_modules/.bin' },
+  }), /trusted PATH/)
 })
 
 test('reject gitlinks despite diff.ignoreSubmodules=all', t => {
@@ -81,7 +86,11 @@ test('reject gitlinks despite diff.ignoreSubmodules=all', t => {
   git('config', 'diff.ignoreSubmodules', 'all')
   const empty = git('write-tree')
   git('update-index', '--add', '--cacheinfo', '160000,' + empty + ',module')
-  assert.throws(() => branchDiff(empty, git('write-tree')), /without submodules/)
+  const first = git('write-tree')
+  assert.throws(() => branchDiff(empty, first), /without submodules/)
+  git('read-tree', empty)
+  git('update-index', '--add', '--cacheinfo', '160000,' + empty + ',moved')
+  assert.throws(() => branchDiff(first, git('write-tree')), /without submodules/)
 })
 
 test('use original trees and reject forced binary or CI edits', t => {
@@ -104,5 +113,11 @@ test('use original trees and reject forced binary or CI edits', t => {
   git('read-tree', empty)
   const blob = git('hash-object', '-w', '.gitattributes')
   git('update-index', '--add', '--cacheinfo', '100644,' + blob + ',.github/workflows/ci.yml')
-  assert.throws(() => branchDiff(empty, git('write-tree')), /--quiet/)
+  const ci = git('write-tree')
+  git('read-tree', empty)
+  git('update-index', '--add', '--cacheinfo', '100644,' + blob + ',.github/workflows/new.yml')
+  const other = git('write-tree')
+  for (const [from, to] of [[empty, ci], [ci, empty], [ci, other], [empty, other]]) {
+    assert.throws(() => branchDiff(from, to), /--quiet/)
+  }
 })

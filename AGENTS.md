@@ -1,7 +1,7 @@
 # Canon Cast check-ins
 
 Follow [Contributing](CONTRIBUTING.md) for every PR. Before publishing, review
-the committed branch with `npm run review`, fix confirmed issues, update docs,
+the committed branch with `node scripts/review.mjs`, fix confirmed issues, update docs,
 and run the full checks. Repeat after every change, including CI repairs.
 Record findings, dispositions and evidence in the PR. Never self-certify or
 skip failed or unavailable review. From trusted code, run
