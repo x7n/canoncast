@@ -136,8 +136,14 @@ export function branchDiff(base, head) {
   assert.ok(!/^:(160000 |[0-7]+ 160000 )/m.test(modes), 'Need a diff without submodules')
   // A rename or chmod may have no patch body. Inspect both versions directly.
   const blobs = new Set()
+  let extra = ''
   for (const line of modes.split('\n').filter(Boolean)) {
     const [, , before, after] = line.split(' ')
+    if (line.startsWith(':100644 100755 ')) {
+      extra += '\nNewly executable ' + line.slice(line.indexOf('\t') + 1) + '\n' +
+        rawGit('cat-file', 'blob', after)
+      assert.ok(Buffer.byteLength(extra) <= 1024 * 1024, 'Split large changes')
+    }
     for (const oid of [before, after]) if (!/^0+$/.test(oid)) blobs.add(oid)
   }
   for (const oid of blobs) {
@@ -147,7 +153,8 @@ export function branchDiff(base, head) {
     '--ignore-submodules=none', '--submodule=short', '-U20', base, head, '--')
   assert.ok(diff && !/^Binary files .* differ$/m.test(diff) &&
     !/\x00/.test(diff), 'Need a nonempty text diff without submodules')
-  return diff
+  assert.ok(Buffer.byteLength(diff + extra) <= 1024 * 1024, 'Split large changes')
+  return diff + extra
 }
 
 function run(number) {
