@@ -24,3 +24,58 @@ For work within agreed boundaries, use these illustrative decisions.
 Record the disposition, rationale, evidence, scope, decision maker and date in the issue or PR. For an accepted change, name the approver, update affected guidance and link the record. Return material deviations for review. Acceptance covers only the recorded step. It cannot confer external access or waive required checks.
 
 These are review expectations. Templates prompt contributors and reviewers. They do not enforce merge gates or runtime permissions.
+
+## Review every check-in
+
+We adapt [no-mistakes](https://github.com/kunchenguid/no-mistakes/tree/aa57143a5bd0dc10fdf4b7e1b85bbe78176b32fc)
+locally. Its remote, daemon and signed pipeline attestations are optional upstream
+infrastructure we do not install or claim here. We use a separate ephemeral
+Codex reviewer and live GitHub state. No hooks or new CI credentials are needed.
+
+1. Use Node 22+, Git with authenticated origin, GitHub CLI and an existing
+   authorized OpenAI Codex CLI login. Review sends the committed text diff to
+   OpenAI. Inspect for sensitive content first. Stop if access is unapproved.
+   Run only trusted tooling. For external changes use a trusted copy of the
+   verifier outside the checkout with Node from the repository root, inspect
+   changes first and keep untrusted builds in isolated environments without
+   credentials. Never run review in privileged PR workflows.
+2. Fetch and integrate current origin/main. Commit in a clean branch. Run
+   `node scripts/review.mjs` before push. It checks the full delta with context in a
+   fresh session. No cached verdict, checkbox or GitHub approval replaces it.
+   For unavailable review, binary or oversized changes, stop and consult the
+   maintainer. Split large changes where possible.
+3. Verify each finding. Fix confirmed issues and add regression coverage.
+   Explain rejected findings with evidence and escalate disputed intent.
+   Update docs and repeat review until clean. Run `npm ci`, `npm run check`,
+   `npm test` and `npm run demo`. Push and open the PR with results.
+4. Watch CI and feedback. Record every finding and disposition, including
+   general comments, and resolve threads only after verification. For any
+   change including a moving base or CI repair repeat steps 2–4.
+5. Immediately before an authorized merge run `node scripts/review.mjs NUMBER`
+   with the numeric PR number. Omitting it runs **only** local review.
+   This repeats review and checks live main and PR revisions, mergeability,
+   outstanding change requests, threads, check rollup and the existing
+   successful CI / pilot workflow. Incomplete pages block. Record the SHA and
+   result. Inspect general comments manually. Use GitHub CLI's
+   `--match-head-commit` with that SHA when merging and restart if main moves.
+
+The private plan cannot enforce this local policy. It depends on trusted tooling
+and operator compliance. AI review may miss issues or lack context and is no
+human approval. GitHub state can change after verification. The verifier does
+not merge, post reviews, attest to local tests or judge comment resolutions.
+
+The automatic path covers text changes up to the Node child process output
+limit (1 MiB per changed file version and for the combined diff), with unchanged CI workflow and no submodule edits. CI workflow
+changes need separate maintainer review and a trusted validation plan before
+proceeding. Inspect package scripts and test changes for weakened checks.
+If GitHub omits PR associations (possible for forks), stop. A maintainer can
+inspect and republish the branch internally after establishing trust, then
+repeat all steps on a new PR. Never copy a prior verdict.
+
+Invoke Node directly from a trusted shell at the checkout root. Use a trusted
+PATH for Node, Git, gh and Codex, outside the checkout and dependency trees.
+Avoid npm wrappers which prepend node_modules/.bin. The verifier assumes an
+uncompromised local machine, CLI configuration, Git metadata and credentials.
+
+Use macOS or Linux for the verifier. The symlink and shell stub tests are
+POSIX-specific and skipped on Windows.
