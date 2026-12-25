@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { verifyPR, verifyReview } from './review.mjs'
+import { verifyPR, verifyReview, verifyRun, branchDiff } from './review.mjs'
 
 const page = (...nodes) => ({ pageInfo: { hasNextPage: false }, nodes })
 const job = {
@@ -46,4 +46,39 @@ test('require actual successful pilot, even with green rollup', () => {
     { checkSuite: { workflowRun: { event: 'pull_request', workflow: { databaseId: 1 } } } }]) {
     assert.throws(() => verifyPR(pr({ ...job, ...patch }), 'base', 'head'))
   }
+})
+
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, rmSync, symlinkSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+test('CI must belong to the same PR and revisions', () => {
+  const run = { head_sha: 'h', status: 'completed', conclusion: 'success',
+    pull_requests: [{ number: 3, head: { sha: 'h' }, base: { sha: 'b' } }] }
+  verifyRun(run, '3', 'h', 'b')
+  assert.throws(() => verifyRun(run, '4', 'h', 'b'))
+  assert.throws(() => verifyRun(run, '3', 'h', 'new'))
+})
+
+test('symlink invocation still validates arguments', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'review-test-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const link = join(dir, 'review.mjs')
+  symlinkSync(join(import.meta.dirname, 'review.mjs'), link)
+  assert.throws(() => execFileSync(process.execPath, [link, 'invalid'], { stdio: 'pipe' }),
+    /Usage: node/)
+})
+
+test('reject gitlinks despite diff.ignoreSubmodules=all', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'review-test-'))
+  const original = process.cwd()
+  t.after(() => { process.chdir(original); rmSync(dir, { recursive: true, force: true }) })
+  process.chdir(dir)
+  const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
+  git('init', '-q')
+  git('config', 'diff.ignoreSubmodules', 'all')
+  const empty = git('write-tree')
+  git('update-index', '--add', '--cacheinfo', '160000,' + empty + ',module')
+  assert.throws(() => branchDiff(empty, git('write-tree')), /without submodules/)
 })

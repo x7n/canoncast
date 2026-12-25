@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { realpathSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -14,7 +14,7 @@ const query = `query($number:Int!) {
       commits(last:1) { nodes { commit { oid statusCheckRollup {
         state contexts(first:100) { pageInfo { hasNextPage } nodes {
           ... on CheckRun { name conclusion status checkSuite {
-            workflowRun { event workflow { databaseId } }
+            workflowRun { databaseId event workflow { databaseId } }
           } }
         } }
       } } } }
@@ -50,6 +50,15 @@ export function verifyPR(pr, base, head) {
   assert.equal(pilot.length, 1, 'Expected one Canon Cast CI / pilot run')
   assert.equal(pilot[0].status, 'COMPLETED')
   assert.equal(pilot[0].conclusion, 'SUCCESS')
+  return pilot[0].checkSuite.workflowRun.databaseId
+}
+
+export function verifyRun(run, number, head, base) {
+  assert.equal(run.head_sha, head)
+  assert.equal(run.conclusion, 'success')
+  assert.equal(run.status, 'completed')
+  assert.ok(run.pull_requests.some(pr => pr.number === Number(number) &&
+    pr.head.sha === head && pr.base.sha === base), 'CI does not match this PR and base')
 }
 
 const schema = {
@@ -83,7 +92,9 @@ Use changes for any findings, incomplete if unable to review, clean only if none
 Return the exact base and head above. Full diff follows:\n${diff}`
     execFileSync('codex', ['exec', '--ephemeral', '--ignore-user-config',
       '--skip-git-repo-check', '--no-subagents', '--sandbox', 'read-only',
-      '--disable', 'shell_tool', '--disable', 'unified_exec', '-c', 'web_search="disabled"',
+      ...['shell_tool', 'unified_exec', 'apps', 'computer_use', 'image_generation',
+        'view_image', 'mcp_connection_sharing'].flatMap(name => ['--disable', name]),
+      '-c', 'mcp_servers={}', '-c', 'web_search="disabled"',
       '-c', 'model_provider="openai"', '-c', 'model_reasoning_effort="medium"',
       '--output-schema', 'schema.json', '-o', 'result.json', '-'],
     { cwd, input, stdio: ['pipe', 'ignore', 'pipe'], env: {
@@ -109,26 +120,36 @@ function snapshot() {
   return { base, head }
 }
 
+export function branchDiff(base, head) {
+  const diff = execFileSync('git', ['diff', '--no-ext-diff', '--no-textconv', '--no-color',
+    '--ignore-submodules=none', '--submodule=short', '-U20', base, head, '--'],
+  { encoding: 'utf8' })
+  assert.ok(diff && !/^Binary files .* differ$|^[+-]Subproject commit /m.test(diff) &&
+    !diff.includes('\uFFFD'), 'Need a nonempty text diff without submodules')
+  return diff
+}
+
 function run(number) {
   assert.ok(process.argv.length === 2 || (process.argv.length === 3 && /^[1-9]\d*$/.test(number)),
     'Usage: node scripts/review.mjs [PR-number]')
   const initial = snapshot()
   const { base, head } = initial
-  const diff = git('diff', '--no-ext-diff', '--no-textconv', '--no-color', '-U20', base, head)
-  assert.ok(diff && !/^Binary files .* differ$/m.test(diff) && !diff.includes('\uFFFD'),
-    'Need a nonempty text diff')
+  const diff = branchDiff(base, head)
   review(base, head, diff)
   if (number) {
     const response = JSON.parse(execFileSync('gh', ['api', 'graphql', '-f', 'query=' + query,
       '-F', 'number=' + number], { encoding: 'utf8' }))
     assert.ok(!response.errors)
-    verifyPR(response.data.repository.pullRequest, base, head)
+    const id = verifyPR(response.data.repository.pullRequest, base, head)
+    assert.ok(Number.isSafeInteger(id))
+    verifyRun(JSON.parse(execFileSync('gh', ['api', `repos/x7n/canoncast/actions/runs/${id}`],
+      { encoding: 'utf8' })), number, head, base)
   }
   assert.deepEqual(snapshot(), initial, 'Revision changed during review')
   console.log(number ? `Premerge checks passed for #${number} at ${head}` : 'Local review only')
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   try { run(process.argv[2]) } catch (error) {
     console.error('Review blocked.', error.message.split('\n')[0])
     process.exitCode = 1
