@@ -127,9 +127,18 @@ function snapshot() {
 
 export function branchDiff(base, head) {
   git('diff', '--quiet', '--ignore-submodules=none', base, head, '--', '.github/workflows/')
-  const modes = rawGit('diff', '--raw', '--no-renames', '--ignore-submodules=none', base, head, '--')
+  const modes = rawGit('diff', '--raw', '--no-abbrev', '--no-renames', '--ignore-submodules=none', base, head, '--')
   assert.ok(!/^:(160000 |[0-7]+ 160000 )/m.test(modes), 'Need a diff without submodules')
-  const diff = rawGit('diff', '--no-ext-diff', '--no-textconv', '--no-color',
+  // A rename or chmod may have no patch body. Inspect both versions directly.
+  const blobs = new Set()
+  for (const line of modes.split('\n').filter(Boolean)) {
+    const [, , before, after] = line.split(' ')
+    for (const oid of [before, after]) if (!/^0+$/.test(oid)) blobs.add(oid)
+  }
+  for (const oid of blobs) {
+    assert.ok(!/[\uFFFD\x00]/.test(rawGit('cat-file', 'blob', oid)), 'Need a text diff')
+  }
+  const diff = rawGit('diff', '--no-renames', '--no-ext-diff', '--no-textconv', '--no-color',
     '--ignore-submodules=none', '--submodule=short', '-U20', base, head, '--')
   assert.ok(diff && !/^Binary files .* differ$/m.test(diff) &&
     !/[\uFFFD\x00]/.test(diff), 'Need a nonempty text diff without submodules')
