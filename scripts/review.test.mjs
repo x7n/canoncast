@@ -136,3 +136,13 @@ test('show actionable CLI failure without leaking stderr', () => {
     'console.error("401 unauthorized private-data"); process.exit(1)'], { stdio: 'pipe' }),
   error => diagnostic(error) === 'Check CLI login.')
 })
+
+test('failed Git lookup cannot echo private stderr through the CLI', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'review-test-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  writeFileSync(join(dir, 'git'), '#!/bin/sh\necho "401 private-sentinel" >&2\nexit 1\n',
+    { mode: 0o755 })
+  assert.throws(() => execFileSync(process.execPath, [join(import.meta.dirname, 'review.mjs')],
+    { env: { PATH: dir }, stdio: 'pipe' }), error =>
+    error.status === 1 && error.stderr.toString().trim() === 'Review blocked. Check CLI login.')
+})

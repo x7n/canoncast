@@ -112,6 +112,7 @@ Return the exact base and head above. Full diff follows:\n${diff}`
 
 function rawGit(...args) {
   const bytes = execFileSync('git', ['--no-replace-objects', ...args], {
+    stdio: "pipe",
     env: { ...process.env, LC_ALL: 'C' } })
   return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)
 }
@@ -157,12 +158,12 @@ function run(number) {
   review(base, head, diff)
   if (number) {
     const response = JSON.parse(execFileSync('gh', ['api', 'graphql', '-f', 'query=' + query,
-      '-F', 'number=' + number], { encoding: 'utf8' }))
+      '-F', 'number=' + number], { encoding: 'utf8', stdio: 'pipe' }))
     assert.ok(!response.errors)
     const id = verifyPR(response.data.repository.pullRequest, base, head)
     assert.ok(Number.isSafeInteger(id))
     verifyRun(JSON.parse(execFileSync('gh', ['api', `repos/x7n/canoncast/actions/runs/${id}`],
-      { encoding: 'utf8' })), number, head, base)
+      { encoding: 'utf8', stdio: 'pipe' })), number, head, base)
   }
   assert.deepEqual(snapshot(), initial, 'Revision changed during review')
   console.log(number ? `Premerge checks passed for #${number} at ${head}` : 'Local review only')
