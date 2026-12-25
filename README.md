@@ -1,5 +1,7 @@
 # Canon Cast
 
+**[Vision, principles and non-goals](VISION.md)** · [Contributing and proposing features](CONTRIBUTING.md)
+
 Canon Cast aims to turn individual AI productivity into repeatable team delivery. A team should be able to trace a problem through decisions, coordinated work and rollout, then use evidence to improve both the product and how the team delivers it.
 
 This repository captures product discovery. It contains no implementation, connected integrations or pilot results.
