@@ -50,10 +50,13 @@ export function verifyPR(pr, base, head) {
   assert.equal(pilot.length, 1, 'Expected one Canon Cast CI / pilot run')
   assert.equal(pilot[0].status, 'COMPLETED')
   assert.equal(pilot[0].conclusion, 'SUCCESS')
-  return pilot[0].checkSuite.workflowRun.databaseId
+  const id = pilot[0].checkSuite.workflowRun.databaseId
+  assert.ok(Number.isSafeInteger(id) && id > 0)
+  return id
 }
 
-export function verifyRun(run, number, head, base) {
+export function verifyRun(run, number, head, base, id) {
+  assert.equal(run.id, id)
   assert.equal(run.head_sha, head)
   assert.equal(run.conclusion, 'success')
   assert.equal(run.status, 'completed')
@@ -161,9 +164,8 @@ function run(number) {
       '-F', 'number=' + number], { encoding: 'utf8', stdio: 'pipe' }))
     assert.ok(!response.errors)
     const id = verifyPR(response.data.repository.pullRequest, base, head)
-    assert.ok(Number.isSafeInteger(id))
     verifyRun(JSON.parse(execFileSync('gh', ['api', `repos/x7n/canoncast/actions/runs/${id}`],
-      { encoding: 'utf8', stdio: 'pipe' })), number, head, base)
+      { encoding: 'utf8', stdio: 'pipe' })), number, head, base, id)
   }
   assert.deepEqual(snapshot(), initial, 'Revision changed during review')
   console.log(number ? `Premerge checks passed for #${number} at ${head}` : 'Local review only')

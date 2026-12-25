@@ -5,7 +5,7 @@ import { verifyPR, verifyReview, verifyRun, branchDiff, diagnostic } from './rev
 const page = (...nodes) => ({ pageInfo: { hasNextPage: false }, nodes })
 const job = {
   name: 'pilot', status: 'COMPLETED', conclusion: 'SUCCESS',
-  checkSuite: { workflowRun: { event: 'pull_request', workflow: { databaseId: 468506264 } } },
+  checkSuite: { workflowRun: { databaseId: 123456, event: 'pull_request', workflow: { databaseId: 468506264 } } },
 }
 function pr(check = job) {
   return {
@@ -28,7 +28,12 @@ test('only complete, clean, revision-bound results pass', () => {
 })
 
 test('PR must be current, mergeable and clear of objections', () => {
-  verifyPR(pr(), 'base', 'head')
+  assert.equal(verifyPR(pr(), 'base', 'head'), 123456)
+  for (const id of [undefined, -1, '123']) {
+    const check = structuredClone(job)
+    check.checkSuite.workflowRun.databaseId = id
+    assert.throws(() => verifyPR(pr(check), 'base', 'head'))
+  }
   const truncated = page()
   truncated.pageInfo.hasNextPage = true
   for (const patch of [{ state: 'CLOSED' }, { isDraft: true }, { mergeable: 'UNKNOWN' },
@@ -43,7 +48,7 @@ test('PR must be current, mergeable and clear of objections', () => {
 test('require actual successful pilot, even with green rollup', () => {
   for (const patch of [{ name: 'other' }, { conclusion: 'SKIPPED' }, { status: 'QUEUED' },
     { conclusion: 'FAILURE' }, { checkSuite: null },
-    { checkSuite: { workflowRun: { event: 'pull_request', workflow: { databaseId: 1 } } } }]) {
+    { checkSuite: { workflowRun: { databaseId: 123456, event: 'pull_request', workflow: { databaseId: 1 } } } }]) {
     assert.throws(() => verifyPR(pr({ ...job, ...patch }), 'base', 'head'))
   }
 })
@@ -54,15 +59,16 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 test('CI must belong to the same PR and revisions', () => {
-  const run = { head_sha: 'h', status: 'completed', conclusion: 'success',
+  const id = verifyPR(pr(), 'base', 'head')
+  const run = { id: 123456, head_sha: 'h', status: 'completed', conclusion: 'success',
     pull_requests: [{ number: 3, head: { sha: 'h' }, base: { sha: 'b' } }] }
-  verifyRun(run, '3', 'h', 'b')
+  verifyRun(run, '3', 'h', 'b', id)
   assert.throws(() => verifyRun({ ...run, pull_requests: [] }, "3", "h", "b"))
-  assert.throws(() => verifyRun(run, '4', 'h', 'b'))
-  assert.throws(() => verifyRun(run, '3', 'h', 'new'))
+  assert.throws(() => verifyRun(run, '4', 'h', 'b', id))
+  assert.throws(() => verifyRun(run, '3', 'h', 'new', id))
 })
 
-test('symlink invocation still validates arguments', t => {
+test('symlink invocation still validates arguments', { skip: process.platform === "win32" }, t => {
   const dir = mkdtempSync(join(tmpdir(), 'review-test-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   const link = join(dir, 'review.mjs')
@@ -137,7 +143,7 @@ test('show actionable CLI failure without leaking stderr', () => {
   error => diagnostic(error) === 'Check CLI login.')
 })
 
-test('failed Git lookup cannot echo private stderr through the CLI', t => {
+test('failed Git lookup cannot echo private stderr through the CLI', { skip: process.platform === 'win32' }, t => {
   const dir = mkdtempSync(join(tmpdir(), 'review-test-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   writeFileSync(join(dir, 'git'), '#!/bin/sh\necho "401 private-sentinel" >&2\nexit 1\n',

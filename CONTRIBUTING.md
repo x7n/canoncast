@@ -76,3 +76,6 @@ Invoke Node directly from a trusted shell at the checkout root. Use a trusted
 PATH for Node, Git, gh and Codex, outside the checkout and dependency trees.
 Avoid npm wrappers which prepend node_modules/.bin. The verifier assumes an
 uncompromised local machine, CLI configuration, Git metadata and credentials.
+
+Use macOS or Linux for the verifier. The symlink and shell stub tests are
+POSIX-specific and skipped on Windows.
