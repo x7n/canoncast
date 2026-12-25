@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { verifyPR, verifyReview, verifyRun, branchDiff } from './review.mjs'
+import { verifyPR, verifyReview, verifyRun, branchDiff, diagnostic } from './review.mjs'
 
 const page = (...nodes) => ({ pageInfo: { hasNextPage: false }, nodes })
 const job = {
@@ -101,7 +101,10 @@ test('use original trees and reject forced binary or CI edits', t => {
   const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
   git('init', '-q')
   const empty = git('write-tree')
-  writeFileSync('sample', 'original')
+  writeFileSync('sample', Buffer.from([255]))
+  git('add', 'sample')
+  assert.throws(() => branchDiff(empty, git('write-tree')), /utf-8/i)
+  writeFileSync('sample', 'original\uFFFD')
   git('add', 'sample')
   const head = git('write-tree')
   git('replace', head, empty)
@@ -126,4 +129,10 @@ test('use original trees and reject forced binary or CI edits', t => {
   for (const [from, to] of [[empty, ci], [ci, empty], [ci, other], [empty, other]]) {
     assert.throws(() => branchDiff(from, to), /--quiet/)
   }
+})
+
+test('show actionable CLI failure without leaking stderr', () => {
+  assert.throws(() => execFileSync(process.execPath, ['-e',
+    'console.error("401 unauthorized private-data"); process.exit(1)'], { stdio: 'pipe' }),
+  error => diagnostic(error) === 'Check CLI login.')
 })

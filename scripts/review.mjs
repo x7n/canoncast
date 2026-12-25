@@ -111,8 +111,9 @@ Return the exact base and head above. Full diff follows:\n${diff}`
 }
 
 function rawGit(...args) {
-  return execFileSync('git', ['--no-replace-objects', ...args], { encoding: 'utf8',
+  const bytes = execFileSync('git', ['--no-replace-objects', ...args], {
     env: { ...process.env, LC_ALL: 'C' } })
+  return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)
 }
 
 function git(...args) { return rawGit(...args).trimEnd() }
@@ -136,12 +137,12 @@ export function branchDiff(base, head) {
     for (const oid of [before, after]) if (!/^0+$/.test(oid)) blobs.add(oid)
   }
   for (const oid of blobs) {
-    assert.ok(!/[\uFFFD\x00]/.test(rawGit('cat-file', 'blob', oid)), 'Need a text diff')
+    assert.ok(!/\x00/.test(rawGit('cat-file', 'blob', oid)), 'Need a text diff')
   }
   const diff = rawGit('diff', '--no-renames', '--no-ext-diff', '--no-textconv', '--no-color',
     '--ignore-submodules=none', '--submodule=short', '-U20', base, head, '--')
   assert.ok(diff && !/^Binary files .* differ$/m.test(diff) &&
-    !/[\uFFFD\x00]/.test(diff), 'Need a nonempty text diff without submodules')
+    !/\x00/.test(diff), 'Need a nonempty text diff without submodules')
   return diff
 }
 
@@ -167,9 +168,19 @@ function run(number) {
   console.log(number ? `Premerge checks passed for #${number} at ${head}` : 'Local review only')
 }
 
+// CLI stderr can include prompts or credentials. Only report known categories.
+export function diagnostic(error) {
+  const stderr = String(error.stderr ?? '')
+  if (/401|unauthorized|login|authentication|token expired/i.test(stderr)) return 'Check CLI login.'
+  if (/unexpected argument|unknown (option|flag)|unrecognized feature/i.test(stderr)) return 'Check CLI version and flags.'
+  if (/403|forbidden/i.test(stderr)) return 'Check access permissions.'
+  if (/rate limit|quota/i.test(stderr)) return 'Check API quota.'
+  return error.message.split('\n')[0]
+}
+
 if (realpathSync(import.meta.filename) === realpathSync(process.argv[1])) {
   try { run(process.argv[2]) } catch (error) {
-    console.error('Review blocked.', error.message.split('\n')[0])
+    console.error('Review blocked.', diagnostic(error))
     process.exitCode = 1
   }
 }
