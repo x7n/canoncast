@@ -155,3 +155,8 @@ test('failed Git lookup cannot echo private stderr through the CLI', { skip: pro
     { env: { PATH: dir }, stdio: 'pipe' }), error =>
     error.status === 1 && error.stderr.toString().trim() === 'Review blocked. Check CLI login.')
 })
+
+test('ignore earlier prompt text when classifying CLI failures', () => {
+  assert.equal(diagnostic({ stderr: '401 fixture\nunknown option --example\n' }),
+    'Check CLI version and flags.')
+})

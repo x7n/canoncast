@@ -95,14 +95,14 @@ within this local advisory workflow. It cannot prevent deliberate operator bypas
 issues with file, location, scenario and impact. Summarize coverage and limits.
 Use changes for any findings, incomplete if unable to review, clean only if none.
 Return the exact base and head above. Full diff follows:\n${diff}`
-    execFileSync('codex', ['exec', '--ephemeral', '--ignore-user-config',
+    execFileSync('codex', ['exec', '--json', '--ephemeral', '--ignore-user-config',
       '--skip-git-repo-check', '--no-subagents', '--sandbox', 'read-only',
       ...['shell_tool', 'unified_exec', 'apps', 'computer_use', 'image_generation',
         'view_image', 'mcp_connection_sharing'].flatMap(name => ['--disable', name]),
       '-c', 'mcp_servers={}', '-c', 'web_search="disabled"',
       '-c', 'model_provider="openai"', '-c', 'model_reasoning_effort="medium"',
       '--output-schema', 'schema.json', '-o', 'result.json', '-'],
-    { cwd, input, stdio: ['pipe', 'ignore', 'pipe'], env: {
+    { cwd, input, maxBuffer: 4 * 1024 * 1024, stdio: ['pipe', 'ignore', 'pipe'], env: {
       HOME: process.env.HOME, PATH: process.env.PATH, CODEX_HOME: process.env.CODEX_HOME,
     } })
     const result = JSON.parse(readFileSync(join(cwd, 'result.json'), 'utf8'))
@@ -180,7 +180,7 @@ function run(number) {
 
 // CLI stderr can include prompts or credentials. Only report known categories.
 export function diagnostic(error) {
-  const stderr = String(error.stderr ?? '')
+  const stderr = String(error.stderr ?? '').trim().split('\n').at(-1)
   if (/401|unauthorized|login|authentication|token expired/i.test(stderr)) return 'Check CLI login.'
   if (/unexpected argument|unknown (option|flag)|unrecognized feature/i.test(stderr)) return 'Check CLI version and flags.'
   if (/403|forbidden/i.test(stderr)) return 'Check access permissions.'
