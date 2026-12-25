@@ -63,3 +63,11 @@ The private plan cannot enforce this local policy. It depends on trusted tooling
 and operator compliance. AI review may miss issues or lack context and is no
 human approval. GitHub state can change after verification. The verifier does
 not merge, post reviews, attest to local tests or judge comment resolutions.
+
+The automatic path covers text changes up to the Node child process output
+limit (1 MiB), with unchanged CI workflow and no submodule edits. CI workflow
+changes need separate maintainer review and a trusted validation plan before
+proceeding. Inspect package scripts and test changes for weakened checks.
+If GitHub omits PR associations (possible for forks), stop. A maintainer can
+inspect and republish the branch internally after establishing trust, then
+repeat all steps on a new PR. Never copy a prior verdict.

@@ -108,9 +108,12 @@ Return the exact base and head above. Full diff follows:\n${diff}`
   }
 }
 
-function git(...args) {
-  return execFileSync('git', args, { encoding: 'utf8' }).trimEnd()
+function rawGit(...args) {
+  return execFileSync('git', ['--no-replace-objects', ...args], { encoding: 'utf8',
+    env: { ...process.env, LC_ALL: 'C' } })
 }
+
+function git(...args) { return rawGit(...args).trimEnd() }
 
 function snapshot() {
   assert.equal(git('status', '--porcelain'), '', 'Commit or stash changes first')
@@ -121,11 +124,11 @@ function snapshot() {
 }
 
 export function branchDiff(base, head) {
-  const diff = execFileSync('git', ['diff', '--no-ext-diff', '--no-textconv', '--no-color',
-    '--ignore-submodules=none', '--submodule=short', '-U20', base, head, '--'],
-  { encoding: 'utf8' })
+  git('diff', '--quiet', '--ignore-submodules=none', base, head, '--', '.github/workflows/ci.yml')
+  const diff = rawGit('diff', '--no-ext-diff', '--no-textconv', '--no-color',
+    '--ignore-submodules=none', '--submodule=short', '-U20', base, head, '--')
   assert.ok(diff && !/^Binary files .* differ$|^[+-]Subproject commit /m.test(diff) &&
-    !diff.includes('\uFFFD'), 'Need a nonempty text diff without submodules')
+    !/[\uFFFD\x00]/.test(diff), 'Need a nonempty text diff without submodules')
   return diff
 }
 

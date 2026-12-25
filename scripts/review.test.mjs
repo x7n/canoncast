@@ -49,7 +49,7 @@ test('require actual successful pilot, even with green rollup', () => {
 })
 
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, rmSync, symlinkSync } from 'node:fs'
+import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -57,6 +57,7 @@ test('CI must belong to the same PR and revisions', () => {
   const run = { head_sha: 'h', status: 'completed', conclusion: 'success',
     pull_requests: [{ number: 3, head: { sha: 'h' }, base: { sha: 'b' } }] }
   verifyRun(run, '3', 'h', 'b')
+  assert.throws(() => verifyRun({ ...run, pull_requests: [] }, "3", "h", "b"))
   assert.throws(() => verifyRun(run, '4', 'h', 'b'))
   assert.throws(() => verifyRun(run, '3', 'h', 'new'))
 })
@@ -81,4 +82,27 @@ test('reject gitlinks despite diff.ignoreSubmodules=all', t => {
   const empty = git('write-tree')
   git('update-index', '--add', '--cacheinfo', '160000,' + empty + ',module')
   assert.throws(() => branchDiff(empty, git('write-tree')), /without submodules/)
+})
+
+test('use original trees and reject forced binary or CI edits', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'review-test-'))
+  const original = process.cwd()
+  t.after(() => { process.chdir(original); rmSync(dir, { recursive: true, force: true }) })
+  process.chdir(dir)
+  const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
+  git('init', '-q')
+  const empty = git('write-tree')
+  writeFileSync('sample', 'original')
+  git('add', 'sample')
+  const head = git('write-tree')
+  git('replace', head, empty)
+  assert.match(branchDiff(empty, head), /original/)
+  writeFileSync('.gitattributes', 'sample diff\n')
+  writeFileSync('sample', 'zero\0byte')
+  git('add', '.')
+  assert.throws(() => branchDiff(empty, git('write-tree')), /text diff/)
+  git('read-tree', empty)
+  const blob = git('hash-object', '-w', '.gitattributes')
+  git('update-index', '--add', '--cacheinfo', '100644,' + blob + ',.github/workflows/ci.yml')
+  assert.throws(() => branchDiff(empty, git('write-tree')), /--quiet/)
 })
