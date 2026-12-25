@@ -160,3 +160,14 @@ test('ignore earlier prompt text when classifying CLI failures', () => {
   assert.equal(diagnostic({ stderr: '401 fixture\nunknown option --example\n' }),
     'Check CLI version and flags.')
 })
+
+test('hidden untracked files still block review', { skip: process.platform === 'win32' }, t => {
+  const cwd = mkdtempSync(join(tmpdir(), 'review-test-'))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  execFileSync('git', ['init', '-q'], { cwd })
+  execFileSync('git', ['config', 'status.showUntrackedFiles', 'no'], { cwd })
+  writeFileSync(join(cwd, 'untracked'), 'example')
+  const PATH = process.env.PATH.split(':').filter(dir => !dir.includes('node_modules')).join(':')
+  assert.throws(() => execFileSync(process.execPath, [join(import.meta.dirname, 'review.mjs')],
+    { cwd, env: { ...process.env, PATH }, stdio: 'pipe' }), /Commit or stash/)
+})
