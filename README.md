@@ -111,7 +111,7 @@ No effort or product impact has been measured.
 For an optional automated Chrome regression check, start the preview above.
 In another shell with Chrome installed, use a temporary Playwright installation
 outside the repository. The check exercises draft replacement cancellation,
-initiative links, bug and feature handoffs, and workspace isolation.
+initiative links, handoff citations across reloads and workspace isolation.
 
 ```sh
 tools=$(mktemp -d)
