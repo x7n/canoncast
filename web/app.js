@@ -454,6 +454,7 @@ function compose(kind, parent) {
     Object.keys(prompts).map((k) => [k, k]),
     kind || suggest(d.title),
     (v) => {
+      title.setCustomValidity("");
       d.kind = v;
       mark();
       update();
@@ -499,6 +500,18 @@ function compose(kind, parent) {
     e.preventDefault();
     if (!d.title.trim()) {
       title.setCustomValidity("Enter a title.");
+      title.reportValidity();
+      return;
+    }
+    if (
+      type.value === "Initiative" &&
+      entries("Initiatives").some(
+        (entry) =>
+          entry.title.toLowerCase().replace(/\s+/g, " ") ===
+          d.title.trim().toLowerCase().replace(/\s+/g, " "),
+      )
+    ) {
+      title.setCustomValidity("Choose a unique initiative title.");
       title.reportValidity();
       return;
     }
@@ -702,7 +715,9 @@ async function flow(item, step, example) {
   for (const line of result.text.split("\n")) {
     if (!line) continue;
     const item = document.createElement("p");
-    const cite = line.match(/ \[((?:request|Pilot|proposal)@\w+#\w+)\]$/);
+    const cite = line.match(
+      / \[((?:request-[\w-]+|Pilot|proposal-[\w-]+)@\w+#\w+)\]$/,
+    );
     item.textContent = cite ? line.slice(0, cite.index) : line;
     const split = item.textContent.indexOf(": ");
     if (split > 0 && split < 24) {
