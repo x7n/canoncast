@@ -12,235 +12,114 @@
         ><img src="/web/mark.svg" width="36" height="36" alt="" />Canon
         Cast</strong
       >
-      <nav aria-label="Workspace">
-        <button data-page="0">
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M2 9 10 2l8 7v9h-6v-6H8v6H2Z" /></svg
-          >Home
-        </button>
-        <button data-page="1">
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M10 5Q6 2 2 4v12q4-2 8 1 4-3 8-1V4q-4-2-8 1v12" /></svg
-          >Knowledge
-        </button>
-        <small>Token analytics</small>
-        <button data-page="2"><span aria-hidden="true">01</span>Request</button>
-        <button data-page="3"><span aria-hidden="true">02</span>Brief</button>
-        <button data-page="4"><span aria-hidden="true">03</span>Plan</button>
-        <button data-page="5"><span aria-hidden="true">04</span>Handoff</button>
-        <button data-page="6">
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            <circle cx="10" cy="10" r="8" />
-            <path d="m8 6 6 4-6 4Z" /></svg
-          >Simulation
-        </button>
-      </nav>
-      <footer>Local rehearsal<br />Edits reset on reload</footer>
+      <label class="switch">Workspace<select id="switch"></select></label>
+      <div class="actions">
+        <button class="link" id="list">All workspaces</button
+        ><button class="link" id="new">New workspace</button>
+      </div>
+      <button id="start">＋ New work</button>
+      <nav aria-label="Workspace"></nav>
+      <footer>Local prototype<br />Reload clears edits</footer>
     </aside>
     <div class="workspace">
-      <header>Workspace　 /　 Canon Cast <span>Local only</span></header>
-      <main tabindex="-1">
-        <section>
-          <small>Workspace overview</small>
-          <h1>Canon Cast</h1>
-          <p>Build Canon Cast with its own refinement workflow.</p>
-          <article class="hero">
-            <svg
-              class="network"
-              viewBox="0 0 420 280"
-              aria-hidden="true"
-              fill="none"
-            >
-              <defs>
-                <linearGradient id="glass" x2="0.8" y2="1">
-                  <stop stop-color="#64f7d1" stop-opacity=".55" />
-                  <stop offset=".45" stop-color="#163a40" stop-opacity=".96" />
-                  <stop offset="1" stop-color="#337e75" />
-                </linearGradient>
-                <g id="tile" stroke-linejoin="round">
-                  <path d="M-78 0v10l78 45 78-45V0" fill="#101b26" />
-                  <path d="M-78 0 0-45 78 0 0 45Z" />
-                  <path d="M0 45v10" />
-                </g>
-                <g id="node" stroke="currentColor">
-                  <path d="M-14 0v7l14 8 14-8V0" fill="#151f29" />
-                  <path d="M-14 0 0-8 14 0 0 8Z" fill="currentColor" />
-                </g>
-              </defs>
-              <g stroke="#53746e" stroke-dasharray="3 5">
-                <path
-                  d="M-20 0 460 276M-20 280 460 4M0 32 420 274M0 248 420 6M204 2v270"
-                />
-              </g>
-              <g stroke="#8c91df" stroke-width="1.4">
-                <path
-                  d="m204 170-103-59V74L18 26M204 170l108-62V73l120-69M204 170l-101 58H38"
-                />
-              </g>
-              <g stroke="#6eeacd" stroke-width="1.4">
-                <path
-                  d="M204 138h103l64 37h65M204 138H98l-53 31H0M204 138v58l86 50h67l72 42"
-                />
-              </g>
-              <g color="#aeafff">
-                <use href="#node" x="101" y="71" />
-                <use href="#node" x="312" y="70" />
-                <use href="#node" x="83" y="224" />
-              </g>
-              <g color="#71f5d3">
-                <use href="#node" x="45" y="165" />
-                <use href="#node" x="371" y="171" />
-                <use href="#node" x="318" y="242" />
-              </g>
-              <use
-                href="#tile"
-                x="204"
-                y="167"
-                stroke="#9999ee"
-                fill="#373753"
-              />
-              <use
-                href="#tile"
-                x="204"
-                y="138"
-                stroke="#8bc1cc"
-                fill="#265462"
-              />
-              <use
-                href="#tile"
-                x="204"
-                y="109"
-                stroke="#91ffe3"
-                fill="url(#glass)"
-              />
-              <image
-                href="/web/mark.svg"
-                width="48"
-                height="48"
-                transform="matrix(1 .575 -1 .575 204 81)"
-              />
-            </svg>
-            <small>In refinement　 /　 Plugin</small>
-            <h2>Token usage analytics</h2>
-            <p>
-              Turn a request into a cited brief and a plan to share manually
-              with Orca.
-            </p>
-            <button data-page="2">Edit request　→</button>
-          </article>
-          <div class="row">
-            <h2>Workspace knowledge</h2>
-            <button class="link" data-page="1">All sources →</button>
-          </div>
-          <div id="recent"></div>
-        </section>
-        <section hidden>
-          <small>Knowledge　 /　 478f3ac</small>
-          <h1>Project sources</h1>
-          <p>
-            Curated excerpts and summaries from a fixed repository snapshot.
-            Links open GitHub.
-          </p>
-          <div class="docs"></div>
-          <h2>Build history</h2>
-          <div id="history"></div>
-          <button data-page="2">Edit request　→</button>
-        </section>
-        <section hidden>
-          <small>01　 /　 Request</small>
-          <h1>Token usage analytics</h1>
-          <p>
-            Use synthetic text only. Edits stay in this tab until reload. The
-            template keeps its plugin assumptions when you edit.
-          </p>
-          <article>
-            <label>Reviewer problem<textarea id="problem"></textarea></label>
-            <label>Proposed scope<textarea id="scope"></textarea></label>
-            <label>Acceptance case<textarea id="acceptance"></textarea></label>
-          </article>
-          <button data-page="3">Review brief　→</button>
-        </section>
-        <section hidden>
-          <small>02　 /　 Brief</small>
-          <h1>Refinement brief</h1>
-          <article class="notice">
-            <strong>Needs clarification</strong>
-            <p class="questions"></p>
-          </article>
-          <h2>Snapshot assessment</h2>
-          <p>
-            Request and proposal citations refer to this local draft. Proposal
-            fields are suggestions. Verify the scope against the sources below.
-          </p>
-          <article id="assessment"></article>
-          <h2>Project constraints</h2>
-          <div class="docs"></div>
-          <button data-page="4">Edit plan　→</button>
-        </section>
-        <section hidden>
-          <small>03　 /　 Plan</small>
-          <h1>Plan the walkthrough</h1>
-          <p id="goal"></p>
-          <article>
-            <label
-              >Proposed steps<textarea id="plan" rows="8"></textarea>
-            </label>
-          </article>
-          <article class="notice">
-            <strong>Before implementation</strong>
-            <p class="questions"></p>
-          </article>
-          <button data-page="5">Prepare handoff　→</button>
-        </section>
-        <section hidden>
-          <small>04　 /　 Handoff</small>
-          <h1>Share with Orca</h1>
-          <p>
-            Check the full text, then paste it into Orca yourself for design
-            review. Nothing is dispatched. Edits reset on reload.
-          </p>
-          <button id="copy">Copy brief</button>
-          <button id="download" class="secondary">Download .txt</button>
-          <p role="status"></p>
-          <pre id="output"></pre>
-          <button data-page="6">Preview execution　→</button>
-        </section>
-        <section hidden>
-          <small>Simulation only　 /　 No runs</small>
-          <h1>Execution preview</h1>
-          <p>
-            Two possible paths after manual approval. Neither runner is
-            connected.
-          </p>
-          <div class="pair">
-            <article>
-              <h2>Orca</h2>
-              <p>
-                Paste the brief into a supervised session. Ask for a design,
-                resolve questions with the owner and compare revisions.
-              </p>
-            </article>
-            <article>
-              <h2>Lightweight runner</h2>
-              <p>
-                Pass one fixed fixture through a local script. Compare the
-                resulting table with hand totals and return discrepancies for
-                review.
-              </p>
-            </article>
-          </div>
-          <article>
-            <h2>Review &amp; retrospective</h2>
-            <p>
-              Did the design preserve unknown counts? Could a reviewer trace
-              each total? Which clarification would have reduced rework?
-            </p>
-            <strong>Unavailable</strong>　Token usage, timing, cost, review
-            verdict and product impact.
-          </article>
-          <button data-page="5">Back to handoff</button>
-        </section>
-      </main>
+      <header>
+        <b id="crumb"></b><span>Tab only · resets on reload</span>
+      </header>
+      <main tabindex="-1"></main>
     </div>
+    <template id="flow">
+      <section hidden>
+        <small>01　 /　 Request</small>
+        <h1>Edit request</h1>
+        <p>
+          Use synthetic text only. Edit the problem and scope, then review the
+          brief.
+        </p>
+        <article>
+          <label>Problem or goal<textarea id="problem"></textarea></label>
+          <label>Proposed scope<textarea id="scope"></textarea></label>
+          <label>Acceptance case<textarea id="acceptance"></textarea></label>
+        </article>
+        <button data-page="3">Review brief　→</button>
+      </section>
+      <section hidden>
+        <small>02　 /　 Brief</small>
+        <h1>Refinement brief</h1>
+        <article class="notice">
+          <strong>Needs clarification</strong>
+          <p class="questions"></p>
+        </article>
+        <h2>Snapshot assessment</h2>
+        <p>
+          Request and proposal citations refer to this local draft. Proposal
+          fields are suggestions. Verify each statement before sharing.
+        </p>
+        <article id="assessment"></article>
+        <h2 class="constraints">Project constraints</h2>
+        <div class="docs"></div>
+        <button data-page="4">Edit plan　→</button>
+      </section>
+      <section hidden>
+        <small>03　 /　 Plan</small>
+        <h1>Plan the walkthrough</h1>
+        <p id="goal"></p>
+        <article>
+          <label>Proposed steps<textarea id="plan" rows="8"></textarea></label>
+        </article>
+        <article class="notice">
+          <strong>Before implementation</strong>
+          <p class="questions"></p>
+        </article>
+        <button data-page="5">Prepare handoff　→</button>
+      </section>
+      <section hidden>
+        <small>04　 /　 Handoff</small>
+        <h1>Share with Orca</h1>
+        <p>
+          Check the full text, then paste it into Orca yourself for design
+          review. Nothing is dispatched. Edits reset on reload.
+        </p>
+        <button id="copy">Copy brief</button>
+        <button id="download" class="secondary">Download .txt</button>
+        <p role="status"></p>
+        <pre id="output"></pre>
+        <button data-page="6">Compare runners　→</button>
+      </section>
+      <section hidden>
+        <small>Simulation only　 /　 No runs</small>
+        <h1>Compare runners</h1>
+        <p>
+          Compare a supervised design discussion with a repeatable fixture check
+          for this plugin. No runner is connected and no usage is measured.
+        </p>
+        <div class="pair">
+          <article>
+            <h2>Orca</h2>
+            <p>
+              Paste the brief into a supervised session. Ask for a design,
+              resolve questions with the owner and compare revisions.
+            </p>
+          </article>
+          <article>
+            <h2>Lightweight runner</h2>
+            <p>
+              Pass one fixed fixture through a local script. Compare the
+              resulting table with hand totals and return discrepancies for
+              review.
+            </p>
+          </article>
+        </div>
+        <article>
+          <h2>Review &amp; retrospective</h2>
+          <p>
+            Did the design preserve unknown counts? Could a reviewer trace each
+            total? Which clarification would have reduced rework?
+          </p>
+          <strong>Unavailable</strong>　Token usage, timing, cost, review
+          verdict and product impact.
+        </article>
+        <button data-page="5">Back to handoff</button>
+      </section>
+    </template>
   </body>
 </html>
