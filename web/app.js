@@ -441,7 +441,10 @@ function compose(kind, parent) {
   question.append(prompt, answer);
   const parentLabel = el("label", "Initiative");
   const parentSelect = select(
-    [["", "Standalone"], ...entries("Initiatives").map((i) => [i.id, i.title])],
+    [
+      ["", "Standalone"],
+      ...entries("Initiatives").map((i) => [i.id, "Initiative · " + i.title]),
+    ],
     d.parent,
     (v) => {
       d.parent = v;
@@ -469,7 +472,7 @@ function compose(kind, parent) {
       el("p", d.detail.trim() || "No additional details"),
     );
     if (!parentLabel.hidden && d.parent)
-      preview.append("Initiative · " + parentSelect.selectedOptions[0].text);
+      preview.append(parentSelect.selectedOptions[0].text);
   }
   title.oninput = () => {
     d.title = title.value;

@@ -50,6 +50,8 @@ export class Local {
         }
         this.db.exec(`
           ALTER TABLE spaces ADD COLUMN sample INTEGER DEFAULT 1;
+          ALTER TABLE spaces ADD COLUMN source TEXT;
+          UPDATE spaces SET source=id;
           ALTER TABLE spaces ADD COLUMN intake TEXT;
           ALTER TABLE events ADD COLUMN item TEXT;
           ALTER TABLE events ADD COLUMN itemRevision INTEGER;
@@ -114,8 +116,8 @@ export class Local {
   private create(space: ReturnType<typeof workspace>) {
     const { id, name, sample, items } = space;
     this.db
-      .prepare("INSERT INTO spaces(id,name,sample) VALUES(?,?,?)")
-      .run(id, name, Number(sample));
+      .prepare("INSERT INTO spaces(id,name,sample,source) VALUES(?,?,?,?)")
+      .run(id, name, Number(sample), sample ? randomUUID() : id);
     this.db
       .prepare("INSERT INTO revisions VALUES(?,1,?,?,1)")
       .run(id, now(), JSON.stringify(space));
@@ -233,7 +235,7 @@ export class Local {
               item.capturedAt,
               {
                 workspace: space.name,
-                itemId: item.id,
+                itemId: space.sample ? meta.source + "-" + item.id : item.id,
                 title: item.title,
                 kind: item.kind,
                 example: space.sample && item.id === "tokens",
@@ -294,6 +296,16 @@ export class Local {
                 !title.trim() ||
                 !kind ||
                 (parent && !groups.Work.some((k) => k === kind))
+              )
+                throw new Invalid();
+              if (
+                kind === "Initiative" &&
+                space.items.some(
+                  (i) =>
+                    i.kind === kind &&
+                    i.title.toLowerCase().replace(/\s+/g, " ") ===
+                      title.trim().toLowerCase().replace(/\s+/g, " "),
+                )
               )
                 throw new Invalid();
               const created = record(

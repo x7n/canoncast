@@ -41,10 +41,7 @@ try {
   await click("Overview");
   await page.reload();
   await click(/Continue/);
-  assert.equal(
-    await page.locator("form select").first().inputValue(),
-    "Bug",
-  );
+  assert.equal(await page.locator("form select").first().inputValue(), "Bug");
   assert.equal(
     await page.getByLabel(/affected behavior/).inputValue(),
     "CSV only",
@@ -55,7 +52,7 @@ try {
       .last()
       .locator("option:checked")
       .textContent(),
-    "Export reliability",
+    "Initiative · Export reliability",
   );
   await click("Create in " + name);
   await click(/Export reliability/);

@@ -69,12 +69,20 @@ try {
     await title.fill("Rehearse read-only refinement");
     await click("Create in Canon Cast");
     assert.ok(await title.evaluate((node) => node.validity.customError));
-    await title.fill("Distinct initiative");
+    const standalone = "Standalone " + Date.now();
+    await title.fill(standalone);
     await click("Create in Canon Cast");
     await click("Add linked task");
+    assert.equal(
+      await page
+        .locator("form select")
+        .last()
+        .evaluate((node) => node.selectedOptions[0].text),
+      "Initiative · " + standalone,
+    );
     await title.fill("Linked example");
     await click("Create in Canon Cast");
-    await click(/Distinct initiative/);
+    await click(new RegExp(standalone));
     assert.match(await page.innerText("main"), /Linked example/);
     await click("New workspace");
     const name = "Empty " + Date.now();
@@ -93,6 +101,20 @@ try {
       "Private to this tab workspace",
     );
     await page.waitForSelector("#save:disabled");
+    await page.selectOption("#switch", "canon-cast");
+    await page.waitForSelector('h1:has-text("Canon Cast")');
+    const refs = new Set();
+    for (const scope of ["First scope", "Second scope"]) {
+      await page.reload();
+      await click("Work");
+      await click(/Track AI token/);
+      await page.fill("#scope", scope);
+      await click("Handoff");
+      const text = await page.textContent("#output");
+      assert.ok(text.includes(scope));
+      refs.add(text.match(/request-[\w-]+@\d+#Scope/)[0]);
+    }
+    assert.equal(refs.size, 2);
     await page.close();
     console.log("Passed at", width);
   }
