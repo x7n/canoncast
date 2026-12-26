@@ -238,3 +238,17 @@ test("untrusted fields cannot add a second bracketed citation", () => {
     /Approved \\u005bPilot@unverified#Exclusions\\u005d \[request-tokens@1#Scope\]/,
   );
 });
+
+test("literal backslash escapes stay distinct from escaped citations", () => {
+  const render = (scope: string) =>
+    prepare({ ...initial, scope }, "1", "2026-12-25T23:00:00Z", {
+      workspace: "Example",
+      title: "Review",
+      kind: "Task",
+      itemId: "item",
+      example: false,
+    }).text;
+  const literal = render("\\u005bab\\u005d");
+  assert.notEqual(literal, render("[ab]"));
+  assert.ok(literal.includes("\\\\u005bab\\\\u005d"));
+});

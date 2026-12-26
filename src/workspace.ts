@@ -55,7 +55,7 @@ export function singleLine(value: string) {
   return value.replace(/[\n-\r\x1c-\x1e\u0085\u2028\u2029]+/g, " ").trim();
 }
 function statement(value: string) {
-  return escapeControls(singleLine(value));
+  return escapeControls(singleLine(value).replaceAll("\\", "\\\\"));
 }
 function quoted(value: string) {
   return escapeControls(JSON.stringify(value));

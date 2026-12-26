@@ -140,3 +140,4 @@ Impossible dates and times are rejected. Title checks fold line separators befor
 Writes that would exceed the safe integer revision range throw Invalid and leave the saved state readable.
 Migration validates the latest legacy capture time, revision and enabled flag before committing. The renderer escapes square brackets in untrusted fields to distinguish generated citations.
 Event integers outside the JavaScript safe range are returned as decimal strings. Sequence exhaustion at the SQLite integer limit rolls back logging operations.
+Literal backslashes in single-line statements are doubled before escaping controls and brackets.
