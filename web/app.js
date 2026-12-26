@@ -144,7 +144,6 @@ function home() {
   input.placeholder = "Describe a task, idea or problem…";
   input.oninput = () => {
     draft.title = input.value;
-    draft.kind = "";
   };
   label.append(input);
   const paths = el("div", null, "actions");
@@ -154,9 +153,7 @@ function home() {
     ["Fix a bug", "Bug"],
   ])
     paths.append(button(text, () => compose(kind), "secondary"));
-  paths.append(
-    button("Continue →", () => compose(draft.kind || suggest(input.value))),
-  );
+  paths.append(button("Continue →", () => compose(draft.kind)));
   box.append(
     label,
     el(
@@ -180,7 +177,7 @@ function home() {
               )
             )
               return;
-            Object.assign(draft, { detail: "", parent: "" });
+            Object.assign(draft, { detail: "", parent: "", kind: "" });
             input.value = text;
             input.oninput();
             input.focus();
@@ -190,7 +187,7 @@ function home() {
       );
     box.append(examples);
   }
-  if (draft.title || draft.detail || draft.parent)
+  if (draft.title || draft.detail || draft.parent || draft.kind)
     box.append(
       button(
         "Clear draft",
@@ -273,17 +270,17 @@ function compose(kind, parent) {
   parentLabel.append(parentSelect);
   const type = select(
     Object.keys(prompts).map((k) => [k, k]),
-    kind,
+    kind || suggest(d.title),
     (v) => {
       d.kind = v;
       update();
     },
   );
   function update() {
-    prompt.textContent = prompts[d.kind] + " (optional)";
-    parentLabel.hidden = !groups.Work.includes(d.kind);
+    prompt.textContent = prompts[type.value] + " (optional)";
+    parentLabel.hidden = !groups.Work.includes(type.value);
     preview.replaceChildren(
-      el("small", d.kind + " · " + current.name),
+      el("small", type.value + " · " + current.name),
       el("h2", d.title.trim() || "Untitled draft"),
       el("p", d.detail.trim() || "No additional details"),
     );
@@ -292,6 +289,7 @@ function compose(kind, parent) {
   }
   title.oninput = () => {
     d.title = title.value;
+    if (!d.kind) type.value = suggest(d.title);
     title.setCustomValidity("");
     update();
   };
@@ -321,7 +319,7 @@ function compose(kind, parent) {
       return;
     }
     const item = record(
-      d.kind,
+      type.value,
       d.title.trim(),
       d.detail.trim(),
       !parentLabel.hidden && d.parent ? [d.parent] : [],
@@ -482,10 +480,17 @@ function flow(item, step, example) {
   } else sourceList($(".docs"), sources.slice(0, 3));
   const draft = item.draft;
   const status = $("[role=status]");
+  const derivedTitle =
+    !example &&
+    (item.title === draft.problem.trim() || item.title === "Untitled work");
   for (const field of all("textarea")) {
     field.value = draft[field.id];
     field.oninput = () => {
       draft[field.id] = field.value;
+      if (field.id === "problem" && derivedTitle) {
+        item.title = field.value.trim() || "Untitled work";
+        $("main > h1").textContent = item.title;
+      }
       item.revision++;
       item.capturedAt = new Date().toISOString();
     };

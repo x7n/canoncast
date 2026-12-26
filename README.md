@@ -81,7 +81,7 @@ Stop with Ctrl+C. The loopback server serves a fixed set of files from memory.
 1. Start on Overview. Type “Fix a broken export” and continue. Check the
    suggested Bug type, change it to Task, and answer the optional question.
    Confirm the preview updates. Create the item and review its request.
-   Direct task, initiative and bug actions use the same draft. Suggestions
+   Explicit types survive title edits. For new work items the problem also sets the title. Direct actions use the same draft. Suggestions
    are local keyword matches. One pending draft is shared by paths within
    each workspace. Clear it on Overview before starting a different idea.
 2. Use New workspace and verify all sections start empty. Create an

@@ -47,6 +47,20 @@ try {
       assert.ok(!output.includes("token"));
       await click("Overview");
     }
+    await page.fill("#request", "Fix export");
+    await click(/Continue/);
+    const choice = page.locator("form select").first();
+    await choice.selectOption("Task");
+    await click("Overview");
+    await page.fill("#request", "Fix CSV export");
+    await click(/Continue/);
+    assert.equal(await choice.inputValue(), "Task");
+    await click("Create in Canon Cast");
+    await page.fill("#problem", "Keep CSV export");
+    await click("Handoff");
+    const revised = await page.textContent("#output");
+    assert.match(revised, /Task \/ Keep CSV export/);
+    assert.doesNotMatch(revised, /Fix CSV export/);
     await click("New workspace");
     await page.fill("input", "Empty");
     await page.press("input", "Enter");
