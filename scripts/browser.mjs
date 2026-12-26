@@ -79,8 +79,30 @@ try {
   await click("Handoff");
   await page.waitForSelector('#error:has-text("Shorten plan")');
   assert.equal(await page.inputValue("#plan"), plan);
+  let writes = 0;
+  const delayed = Promise.withResolvers();
+  const first = Promise.withResolvers();
+  await page.route("**/api", async (route) => {
+    if (route.request().postDataJSON().action === "save" && ++writes === 1) {
+      const response = await route.fetch();
+      first.resolve();
+      await delayed.promise;
+      return route.fulfill({ response });
+    }
+    return route.continue();
+  });
+  await page.fill("#plan", "First edit");
+  await Promise.race([first.promise, page.waitForTimeout(4000)]);
+  assert.equal(writes, 1);
   await page.fill("#plan", "Review required");
-  await click("Handoff");
+  // Let the second debounce expire while the first response is held.
+  await page.waitForTimeout(650);
+  await page.getByRole("button", { name: "Handoff", exact: true }).click();
+  delayed.resolve();
+  await ready();
+  await page.unroute("**/api");
+  assert.equal(writes, 2);
+  assert.equal(await page.innerText("#error"), "");
   const output = await page.textContent("#output");
   assert.match(output, /Count retries once/);
   assert.match(output, /Review required/);

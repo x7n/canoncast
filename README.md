@@ -150,3 +150,4 @@ npm install --prefix "$tools" playwright-core
 NODE_PATH="$tools/node_modules" node scripts/workspace-browser.mjs
 NODE_PATH="$tools/node_modules" node scripts/browser.mjs
 ```
+The Chrome checks cover edits and navigation during a delayed autosave.

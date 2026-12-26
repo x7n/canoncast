@@ -63,7 +63,8 @@ function mark(item) {
 }
 async function flush() {
   clearTimeout(timer);
-  if (writing) await writing;
+  // Another waiter may start a write as soon as this one settles.
+  while (writing) await writing;
   if (!dirty) return;
   const edit = dirty;
   const { item } = edit;
