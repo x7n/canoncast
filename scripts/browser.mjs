@@ -31,6 +31,16 @@ try {
   await click("Open last workspace");
   await page.waitForSelector("#request");
   const bookmark = await create(name);
+  const peer = await context.newPage();
+  await peer.goto(bookmark);
+  await peer.waitForSelector("#request");
+  await click(/Continue/);
+  await click("Overview");
+  await peer.fill("#request", "First edit");
+  await peer.waitForSelector("#state:has-text('Saved · v2')");
+  await peer.close();
+  await page.reload();
+  await click("Clear draft");
   await click("New initiative");
   await page.getByLabel("Request or title").fill("Export reliability");
   await click("Create in " + name);
@@ -87,6 +97,14 @@ try {
   assert.equal(
     await page.locator("#events article").first().textContent(),
     lastRun,
+  );
+  await click("Overview");
+  await click(/Fix CSV crash/);
+  await page.fill("#problem", "Fix CSV crash safely");
+  await click("Plugins");
+  assert.match(
+    await page.innerText("#events"),
+    /Current title · Fix CSV crash safely/,
   );
   await click("Disable");
   await page.reload();

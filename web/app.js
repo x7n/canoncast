@@ -20,6 +20,7 @@ function select(values, value, change) {
   node.onchange = () => change(node.value);
   return node;
 }
+let savedIntake;
 let spaces = [],
   current,
   revision,
@@ -47,11 +48,13 @@ function report(error) {
   errorBox.scrollIntoView({ block: "nearest" });
 }
 function saved(data) {
+  savedIntake = JSON.stringify(data.space.intake);
   revision = data.revision;
   state.textContent = "Saved · v" + revision;
   $("#save").disabled = true;
 }
 function mark(item) {
+  if (!item && !dirty && JSON.stringify(current.intake) === savedIntake) return;
   dirty = { item };
   state.textContent = "Unsaved";
   $("#save").disabled = false;
@@ -188,7 +191,12 @@ async function plugins(data) {
       row.append(
         el(
           "p",
-          item.title + " · " + item.id + " · item v" + event.itemRevision,
+          "Current title · " +
+            item.title +
+            " · " +
+            item.id +
+            " · item v" +
+            event.itemRevision,
         ),
       );
     row.append(
@@ -254,11 +262,15 @@ function newSpace() {
   form.append(label, error, button("Create workspace"));
   form.onsubmit = (e) => {
     e.preventDefault();
-    const value = name.value.trim().replace(/ +/g, " ");
+    const value = name.value.trim().replace(/\s+/g, " ");
     if (
       !value ||
       value.length > 64 ||
-      spaces.some((s) => s.name.toLowerCase() === value.toLowerCase())
+      spaces.some(
+        (s) =>
+          s.name.trim().replace(/\s+/g, " ").toLowerCase() ===
+          value.toLowerCase(),
+      )
     ) {
       error.textContent =
         "Enter a unique workspace name of up to 64 characters.";

@@ -93,7 +93,7 @@ copy your edits elsewhere, reload and reconcile manually.
    Explicit types survive title edits. For new work items the problem also sets the title. Direct actions use the same draft. Suggestions
    are local keyword matches. One pending draft is shared by paths within
    each workspace. Clear it on Overview before starting a different idea.
-2. Use New workspace and verify all sections start empty. Create an
+2. Use New workspace with a unique name (spaces are normalized) and verify all sections start empty. Create an
    initiative with a unique title, add a linked task and check Related in both directions.
    Try a standalone bug too. Use All workspaces or the switcher to return
    to Canon Cast. Check that the first request remains isolated.
@@ -138,7 +138,7 @@ binds local-reviewer to one workspace and revision. Manual snapshot always
 has snapshot.read. Cited fields gets brief.render only while enabled.
 Opening Brief, Plan or Handoff invokes the pipeline. Disabling stops new
 renders, leaving prior copies and history intact. Plugins shows the latest
-50 events with execution ID, actor, API, revision and outcome. Failed runs
+50 events with execution ID, actor, API, revision and outcome. Titles show the current name. Item IDs and revisions identify the reviewed snapshot. Failed runs
 can be retried. A storage failure rolls back the transaction including events.
 
 For optional Chrome checks use a disposable instance with a fresh

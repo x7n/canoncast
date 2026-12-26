@@ -85,6 +85,9 @@ try {
     await click(new RegExp(standalone));
     assert.match(await page.innerText("main"), /Linked example/);
     await click("New workspace");
+    await page.fill("input", "Canon  Cast");
+    await page.press("input", "Enter");
+    assert.match(await page.innerText("main"), /unique workspace/);
     const name = "Empty " + Date.now();
     await page.fill("input", name);
     await page.press("input", "Enter");
@@ -109,9 +112,13 @@ try {
       await click("Work");
       await click(/Track AI token/);
       await page.fill("#scope", scope);
+      await page.fill("#acceptance", "Keep A  B");
+      await click("Brief");
+      assert.match(await page.innerText("#assessment"), /Keep A  B/);
       await click("Handoff");
       const text = await page.textContent("#output");
       assert.ok(text.includes(scope));
+      assert.ok(text.includes("Keep A  B"));
       refs.add(text.match(/request-[\w-]+@\d+#Scope/)[0]);
     }
     assert.equal(refs.size, 2);

@@ -137,13 +137,15 @@ export class Local {
       let id = input.id;
       if (action === "create") {
         if (typeof input.name !== "string") throw new Invalid();
-        const name = input.name.trim().replace(/ +/g, " ");
+        const name = input.name.trim().replace(/\s+/g, " ");
         if (
           !name ||
           name.length > 64 ||
           /[\x00-\x1f]/.test(name) ||
           spaces().some(
-            (s) => String(s.name).toLowerCase() === name.toLowerCase(),
+            (s) =>
+              String(s.name).trim().replace(/\s+/g, " ").toLowerCase() ===
+              name.toLowerCase(),
           )
         )
           throw new Invalid();
