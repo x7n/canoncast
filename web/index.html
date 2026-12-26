@@ -27,15 +27,22 @@
         <button data-page="4">03　Plan</button>
         <button data-page="5">04　Handoff</button>
         <button data-page="6">◎　Simulation</button>
+        <button data-page="7">⚙　Plugins</button>
       </nav>
-      <footer>Local rehearsal<br />Edits reset on reload</footer>
+      <footer>Local SQLite<br />Synthetic data only</footer>
     </aside>
     <div class="workspace">
-      <header>Workspace　 /　 Canon Cast <span>●　Local only</span></header>
+      <header>
+        <select id="spaces" aria-label="Switch workspace"></select>
+        <button id="create" class="secondary">+ New workspace</button>
+        <span id="state" aria-live="polite">Opening…</span>
+        <button id="save">Save</button>
+      </header>
+      <div id="error" role="alert"></div>
       <main tabindex="-1">
         <section>
           <small>Workspace overview</small>
-          <h1>Canon Cast</h1>
+          <h1 id="name"></h1>
           <p>Build Canon Cast with its own refinement workflow.</p>
           <article class="hero">
             <svg
@@ -74,8 +81,8 @@
           <small>01　 /　 Request</small>
           <h1>Token usage analytics</h1>
           <p>
-            Use synthetic text only. Edits stay in this tab until reload. The
-            template keeps its plugin assumptions when you edit.
+            Use synthetic text only. Save before closing. Navigating saves
+            edits. The template keeps its plugin assumptions when you edit.
           </p>
           <article>
             <label>Reviewer problem<textarea id="problem"></textarea></label>
@@ -97,6 +104,11 @@
             fields are suggestions. Verify the scope against the sources below.
           </p>
           <article id="assessment"></article>
+          <article>
+            <label
+              >Brief notes for handoff<textarea id="notes"></textarea>
+            </label>
+          </article>
           <h2>Project constraints</h2>
           <div class="docs"></div>
           <button data-page="4">Edit plan　→</button>
@@ -121,7 +133,7 @@
           <h1>Share with Orca</h1>
           <p>
             Check the full text, then paste it into Orca yourself for design
-            review. Nothing is dispatched. Edits reset on reload.
+            review. Nothing is dispatched.
           </p>
           <button id="copy">Copy brief</button>
           <button id="download" class="secondary">Download .txt</button>
@@ -163,6 +175,24 @@
             verdict and product impact.
           </article>
           <button data-page="5">Back to handoff</button>
+        </section>
+        <section hidden>
+          <small>Local extensions　 /　 API v1</small>
+          <h1>Plugins</h1>
+          <article>
+            <h2>Cited fields</h2>
+            <p>
+              Render a cited brief from this workspace with
+              <code>brief.render</code>. The required Manual snapshot plugin
+              reads the saved draft with <code>snapshot.read</code>.
+            </p>
+            <p id="setting"></p>
+            <button id="toggle" class="secondary"></button>
+            <button data-page="3">Run &amp; view brief →</button>
+          </article>
+          <h2>Event history</h2>
+          <p>Latest 50 events in this workspace · newest first</p>
+          <div id="events"></div>
         </section>
       </main>
     </div>

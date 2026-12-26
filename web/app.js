@@ -1,4 +1,4 @@
-import { initial, prepare, sources } from "/dist/src/workspace.js";
+import { sources } from "/dist/src/workspace.js";
 const $ = (selector) => document.querySelector(selector);
 const all = (selector) => document.querySelectorAll(selector);
 for (let i = 0; i < 38; i++) {
@@ -33,21 +33,134 @@ function sourceList(node, entries) {
 all(".docs").forEach((node) => sourceList(node, sources.slice(0, 3)));
 for (const node of all("#recent,#history")) sourceList(node, sources.slice(3));
 
-const draft = { ...initial };
-let revision = 1;
-let captured = new Date().toISOString();
+let current,
+  dirty = false;
 const status = $("[role=status]");
+async function api(action, params = {}) {
+  const response = await fetch("/api", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      action,
+      id: current?.id,
+      revision: current?.revision,
+      ...params,
+    }),
+  });
+  if (!response.ok)
+    throw Error(
+      response.status === 400
+        ? "Check for a duplicate name or newer revision. Copy unsaved text before reloading."
+        : "Storage unavailable. Keep this tab open and retry.",
+    );
+  return response.json();
+}
+async function act(work) {
+  document.body.inert = true;
+  $("#error").textContent = "";
+  try {
+    await work();
+  } catch (error) {
+    $("#error").textContent = error.message;
+    window.scrollTo(0, 0);
+  } finally {
+    document.body.inert = false;
+    if (current) $("#spaces").value = current.id;
+    else for (const element of all("header,aside,main")) element.hidden = true;
+  }
+}
+window.onbeforeunload = (event) => {
+  if (dirty) {
+    event.preventDefault();
+    event.returnValue = true;
+  }
+};
 for (const field of all("textarea")) {
-  field.value = draft[field.id];
+  field.maxLength = 10000;
   field.oninput = () => {
-    draft[field.id] = field.value;
-    revision++;
-    captured = new Date().toISOString();
+    current.draft[field.id] = field.value;
+    dirty = true;
+    $("#state").textContent = "Unsaved";
+    $("#save").disabled = false;
   };
 }
-function show(page) {
+function update(data) {
+  current = data;
+  dirty = false;
+  $("#state").textContent = "Saved · v" + data.revision;
+  $("#save").disabled = true;
+  $("#spaces").replaceChildren(
+    ...data.spaces.map((space) => new Option(space.name, space.id)),
+  );
+  $("#name").textContent = data.spaces.find(
+    (space) => space.id === data.id,
+  ).name;
+  for (const field of all("textarea")) field.value = data.draft[field.id];
+  $("#setting").textContent = data.enabled ? "Enabled" : "Disabled";
+  $("#toggle").textContent = data.enabled ? "Disable" : "Enable";
+  $("#events").replaceChildren(
+    ...data.events.map((event) => {
+      const item = document.createElement("article");
+      const title = document.createElement("strong");
+      title.textContent =
+        event.plugin + " · " + event.transition + " · v" + event.revision;
+      const detail = document.createElement("div");
+      detail.textContent =
+        new Date(event.time).toLocaleString() +
+        " · " +
+        event.actor +
+        " · API " +
+        event.api +
+        " · Run " +
+        event.execution;
+      item.append(title, detail);
+      return item;
+    }),
+  );
+}
+async function save() {
+  if (dirty) update(await api("save", { draft: current.draft }));
+}
+async function openSpace(action, params) {
+  await save();
+  update(await api(action, params));
+  history.replaceState(null, "", "#" + current.id);
+  await show(0);
+}
+$("#save").onclick = () => act(save);
+$("#spaces").onchange = (event) =>
+  act(() => openSpace("open", { id: event.target.value }));
+$("#create").onclick = () =>
+  act(async () => {
+    const name = prompt(
+      "New workspace name (1–48 characters, synthetic data only)",
+    );
+    if (name !== null) await openSpace("create", { name });
+  });
+$("#toggle").onclick = () => act(async () => update(await api("toggle")));
+async function show(page) {
+  await save();
   status.textContent = "";
-  const result = prepare(draft, String(revision), captured);
+  $("#goal").textContent =
+    "Scope · " + (current.draft.scope.trim() || "Unknown");
+  if ([3, 4, 5].includes(page)) {
+    const data = await api("run");
+    update(data);
+    if (data.failure) {
+      $("#error").textContent = data.failure;
+      page = 7;
+    } else render(data.result);
+  }
+  all("section").forEach((section, index) => (section.hidden = index !== page));
+  all("nav button").forEach((button, index) => {
+    button.setAttribute("aria-label", button.textContent.split("　")[1]);
+    button.setAttribute("aria-current", index === page ? "page" : "false");
+  });
+  $("main").focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+}
+function render(result) {
+  $("#output").textContent = result.handoff;
   all(".questions").forEach((node) => (node.textContent = result.questions));
   $("#assessment").replaceChildren();
   for (const line of result.text.split("\n")) {
@@ -68,24 +181,16 @@ function show(page) {
     }
     $("#assessment").append(item);
   }
-  $("#goal").textContent = "Scope · " + (draft.scope.trim() || "Unknown");
-  $("#output").textContent = result.handoff;
-  all("section").forEach((section, index) => (section.hidden = index !== page));
-  all("nav button").forEach((button, index) => {
-    button.setAttribute("aria-label", button.textContent.split("　")[1]);
-    button.setAttribute("aria-current", index === page ? "page" : "false");
-  });
-  $("main").focus({ preventScroll: true });
-  window.scrollTo(0, 0);
 }
 all("[data-page]").forEach(
-  (button) => (button.onclick = () => show(Number(button.dataset.page))),
+  (button) =>
+    (button.onclick = () => act(() => show(Number(button.dataset.page)))),
 );
 $("#copy").onclick = async () => {
-  const snapshot = revision;
+  const snapshot = current;
   try {
     await navigator.clipboard.writeText($("#output").textContent);
-    if (snapshot === revision)
+    if (snapshot === current)
       status.textContent = "Copied. Paste into Orca for manual review.";
   } catch {
     status.textContent =
@@ -101,4 +206,10 @@ $("#download").onclick = () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 };
-show(0);
+act(async () => {
+  const { spaces } = await api("list");
+  const id =
+    spaces.find((space) => space.id === location.hash.slice(1))?.id ??
+    spaces[0].id;
+  await openSpace("open", { id });
+});

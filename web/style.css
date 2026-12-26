@@ -333,3 +333,39 @@ article h2 {
   font-weight: 400;
   margin-top: 5px;
 }
+header {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+header span {
+  margin-left: auto;
+}
+header button,
+select {
+  font: inherit;
+  padding: 8px 12px;
+}
+select {
+  max-width: 100%;
+  border: var(--border);
+  border-radius: 9px;
+  background: white;
+  color: inherit;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#error:not(:empty) {
+  padding: 16px 4%;
+  background: #fff0eb;
+  color: #923c25;
+}
+#events div {
+  font-size: 13px;
+  color: #52607a;
+}
+#events,
+#name {
+  overflow-wrap: anywhere;
+}

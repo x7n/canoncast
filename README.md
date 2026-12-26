@@ -74,9 +74,17 @@ Add a second synthetic snapshot that resolves the export conflict. Show the chan
 
 ## Preview the Canon Cast workspace
 
-With Node 22+ and `npm ci` complete, run `npm start` and open
-[the local workspace](http://127.0.0.1:4173/). Restart after source changes.
-Stop with Ctrl+C. The loopback server serves a fixed set of files from memory.
+With Node 22.17+ (built-in experimental SQLite) and `npm ci` complete, run `npm start` and open
+[the local workspace](http://127.0.0.1:4174/). Restart after source changes.
+Stop with Ctrl+C. Use a trusted single-user machine. The loopback API
+checks Host and browser Origin but local programs can access every workspace.
+Only use public-safe synthetic data. No external writes or live connectors.
+
+Create a workspace with **+ New workspace**. Switch with the name menu.
+Each starts with the same example. Bookmark the URL including its workspace
+ID to reopen it. Save before closing and wait for Saved. Navigating within
+the app also saves. Each field allows 10,000 UTF-16 units. If another tab
+saved first, copy your edits elsewhere, reload and reconcile manually.
 
 1. Check Knowledge against the linked project sources at merge 478f3ac.
    Links open GitHub on demand and may require repository access. Orca and
@@ -89,11 +97,33 @@ Stop with Ctrl+C. The loopback server serves a fixed set of files from memory.
 3. Edit Plan and compare both changes in Handoff. Download the plain text
    and compare with Copy brief in a local editor. Clipboard access depends
    on browser permissions. Review before manually pasting into Orca.
-4. Inspect Simulation and reload to reset the tab. Repeat at phone width.
-   No runners, live data, storage backend or telemetry are connected.
+4. Add Brief notes and save. In Plugins disable Cited fields. Try Brief
+   and inspect the denial. Switch workspaces and verify unchanged notes and
+   settings there. Restart the server, reopen the first workspace, enable
+   Cited fields and verify notes in Handoff and both runs in Plugins.
+5. Inspect Simulation. Repeat at phone width.
+   No runners, live data or telemetry are connected.
    Clipboard copies and downloaded files survive reload. Use synthetic input only.
 
 This design rehearsal tests whether a reviewer can transfer both edits,
 sources and unresolved decisions in one pass compared with manually assembling
 the demo output and notes. Stop and discard the draft if any blocker or
 citation disappears. No effort or product impact has been measured.
+
+### Storage and plugin contract
+
+SQLite lives in `~/.canoncast/workspace.sqlite` (override the directory
+with `CANONCAST_HOME` outside the checkout). Schema migration 0 → 1 creates
+workspaces, immutable draft/configuration revisions and events atomically.
+Unknown versions stop startup. Data is unencrypted and history grows without
+pruning. Stop before backing up the whole directory. On damage preserve it,
+restore a known good copy or start with a fresh directory. No history restore UI.
+
+The [SDK](src/kernel.ts) uses synchronous Plugin API 1. Only reviewed,
+statically imported code runs in process, without a sandbox. The [host](src/local.ts)
+binds local-reviewer to one workspace and revision. Manual snapshot always
+has snapshot.read. Cited fields gets brief.render only while enabled.
+Opening Brief, Plan or Handoff invokes the pipeline. Disabling stops new
+renders, leaving prior copies and history intact. Plugins shows the latest
+50 events with execution ID, actor, API, revision and outcome. Failed runs
+can be retried. A storage failure rolls back the transaction including events.
