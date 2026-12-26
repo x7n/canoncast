@@ -1,89 +1,132 @@
-const { chromium } = await import(
-  process.env.PLAYWRIGHT_CORE || "playwright-core"
-);
+// Run on a disposable server. Creates synthetic workspaces and entries.
 import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+const { chromium } = createRequire(import.meta.url)("playwright-core");
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const context = await browser.newContext();
   const page = await context.newPage();
-  page.on("pageerror", console.error);
-  page.setDefaultTimeout(4000);
-  const click = (s) => page.click(s);
-  const go = (n) => click('nav [data-page="' + n + '"]');
-  await page.goto("http://127.0.0.1:4174/#missing");
-  await page.waitForSelector('#error:has-text("Workspace unavailable")');
-  await click("#error button");
-  await page.waitForSelector('#name:has-text("Canon Cast")');
-  const home = page.url();
-  const name = "Synthetic review " + Date.now();
-  page.once("dialog", (d) => d.accept(name));
-  await click("#create");
-  await page.waitForSelector('#name:has-text("' + name + '")');
-  const bookmark = page.url();
-  await go(2);
-  await page.fill("#scope", "Check retries");
-  await go(3);
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error));
+  page.setDefaultTimeout(5000);
+  const base = "http://127.0.0.1:4174/";
+  const ready = () => page.waitForSelector("body:not([inert])");
+  async function click(name) {
+    await page
+      .getByRole("button", { name, exact: typeof name === "string" })
+      .first()
+      .click();
+    await ready();
+  }
+  async function create(name) {
+    await click("New workspace");
+    await page.fill("input", name);
+    await click("Create workspace");
+    await page.waitForSelector("#request");
+    assert.match(await page.innerText("main"), /workspace is empty/);
+    return page.url();
+  }
+  const name = "Synthetic " + Date.now();
+  await page.goto(base + "#missing");
+  await click("Open last workspace");
+  await page.waitForSelector("#request");
+  const bookmark = await create(name);
+  await click("New initiative");
+  await page.getByLabel("Request or title").fill("Export reliability");
+  await click("Create in " + name);
+  await click("Add linked task");
+  await page.getByLabel("Request or title").fill("Fix CSV crash");
+  await page.locator("form select").first().selectOption("Bug");
+  await page.getByLabel(/affected behavior/).fill("CSV only");
+  await click("Overview");
+  await page.reload();
+  await click(/Continue/);
+  assert.equal(
+    await page.locator("form select").first().inputValue(),
+    "Bug",
+  );
+  assert.equal(
+    await page.getByLabel(/affected behavior/).inputValue(),
+    "CSV only",
+  );
+  assert.equal(
+    await page
+      .locator("form select")
+      .last()
+      .locator("option:checked")
+      .textContent(),
+    "Export reliability",
+  );
+  await click("Create in " + name);
+  await click(/Export reliability/);
+  await click(/Fix CSV crash/);
+  await click("Brief");
   await page.fill("#notes", "Count retries once");
-  await click("#save");
-  await page.waitForSelector('#state:has-text("Saved · v3")');
-  await page.waitForSelector('#assessment:has-text("request@3#Scope")');
-  await page.fill("#notes", "Count retries once per step");
-  await page.goto(home);
-  await page.waitForSelector('#name:has-text("Canon Cast")');
+  const other = await create(name + " B");
   await page.goto(bookmark);
-  await page.waitForSelector('#name:has-text("' + name + '")');
-  await go(4);
-  const longPlan = "x".repeat(10000) + "Review required";
-  await page.fill("#plan", longPlan);
-  await go(5);
+  await page.waitForSelector("h1:text-is('" + name + "')");
+  await click(/Fix CSV crash/);
+  await click("Plan");
+  const plan = "x".repeat(10000) + "Review required";
+  await page.fill("#plan", plan);
+  await click("Handoff");
   await page.waitForSelector('#error:has-text("Shorten plan")');
-  assert.equal(await page.inputValue("#plan"), longPlan);
+  assert.equal(await page.inputValue("#plan"), plan);
   await page.fill("#plan", "Review required");
-  await go(5);
-  await page.waitForSelector('#output:has-text("Count retries once per step")');
-  await page.waitForSelector('#output:has-text("Count retries once")');
-  const second = await page.context().newPage();
+  await click("Handoff");
+  const output = await page.textContent("#output");
+  assert.match(output, /Count retries once/);
+  assert.match(output, /Review required/);
+  assert.doesNotMatch(output, /token counts/);
+  const second = await context.newPage();
   await second.goto(bookmark);
-  await second.waitForSelector("#state:has-text('Saved')");
-  await second.click('nav [data-page="3"]');
-  await second.waitForSelector("#notes:visible");
+  await second.getByRole("button", { name: /Fix CSV crash/ }).click();
+  await second.getByRole("button", { name: "Brief", exact: true }).click();
+  await second.waitForSelector("#notes");
+  await second.getByRole("button", { name: "Plugins" }).click();
   const lastRun = await second.locator("#events article").first().textContent();
   await second.close();
-  await go(7);
-  await page.waitForSelector("#events article:visible");
+  await click("Plugins");
   assert.equal(
     await page.locator("#events article").first().textContent(),
     lastRun,
   );
-  await click("#toggle");
-  await page.waitForSelector('#setting:has-text("Disabled")');
+  await click("Disable");
   await page.reload();
-  await go(3);
+  await click(/Fix CSV crash/);
+  await click("Brief");
   await page.waitForSelector('#events:has-text("denied")');
-  await click("#toggle");
-  await page.waitForSelector('#setting:has-text("Enabled")');
-  await page.selectOption("#spaces", { index: 0 });
-  await page.waitForSelector('#name:has-text("Canon Cast")');
-  await go(3);
-  assert.equal(
-    (await page.inputValue("#notes")) === "Count retries once per step",
-    false,
-  );
-  await page.selectOption("#spaces", { label: name });
-  await page.waitForSelector('#name:has-text("' + name + '")');
-  await go(5);
-  await page.waitForSelector('#output:has-text("Count retries once")');
+  await click("Enable");
+  await click("Overview");
+  await page.fill("#request", "Pending intake");
+  await page.goto(other);
+  await page.waitForSelector("h1:text-is('" + name + " B')");
+  assert.equal(await page.inputValue("#request"), "");
+  assert.doesNotMatch(await page.innerText("main"), /CSV crash/);
+  await page.goto(base);
+  await page.waitForSelector("h1:text-is('" + name + " B')");
+  await page.selectOption("#switch", bookmark.split("#")[1]);
+  await page.waitForSelector("h1:text-is('" + name + "')");
+  assert.equal(await page.inputValue("#request"), "Pending intake");
   for (const width of [1360, 390, 320]) {
     await page.setViewportSize({ width, height: 850 });
-    for (let n = 0; n < 8; n++) {
-      await go(n);
-      await page.waitForSelector(
-        "section:nth-of-type(" + (n + 1) + "):visible",
-      );
+    for (const key of [
+      "Overview",
+      "Initiatives",
+      "Work",
+      "Operations",
+      "Runbooks",
+      "Knowledge",
+      "Systems & repos",
+      "Dependencies",
+      "Plugins",
+    ]) {
+      await click(key);
       assert.ok(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
+        key + " at " + width,
       );
     }
   }
@@ -97,16 +140,21 @@ try {
       });
       return response.json();
     }
-    const { revision, draft } = await request("open");
+    const { revision, space } = await request("open");
+    const { id: item, draft } = space.items.find(
+      (entry) => entry.kind === "Bug",
+    );
     const boundary = Object.fromEntries(
       Object.keys(draft).map((key) => [key, "\u001f".repeat(10000)]),
     );
-    const result = await request("save", { revision, draft: boundary });
-    await request("save", { revision: result.revision, draft });
-    return result.draft.notes.length;
+    const result = await request("save", { revision, item, draft: boundary });
+    await request("save", { revision: result.revision, item, draft });
+    return result.space.items.find((entry) => entry.id === item).draft.notes
+      .length;
   });
   assert.equal(saved, 10000);
-  console.log("passed", page.url(), name);
+  assert.deepEqual(errors, []);
+  console.log("Passed", bookmark, name);
 } finally {
   await browser.close();
 }

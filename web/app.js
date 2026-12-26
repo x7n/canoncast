@@ -100,9 +100,9 @@ window.onbeforeunload = (event) => {
 };
 let queue = Promise.resolve();
 function act(work) {
-  document.body.inert = true;
   queue = queue.then(async () => {
     const focused = document.activeElement;
+    const previous = main.firstElementChild;
     document.body.inert = true;
     errorBox.textContent = "";
     try {
@@ -115,7 +115,11 @@ function act(work) {
       if (current) {
         $("#switch").value = current.id;
         history.replaceState(null, "", "#" + current.id);
-        if (focused?.isConnected) focused.focus({ preventScroll: true });
+        if (previous !== main.firstElementChild)
+          (main.querySelector("form input, form textarea") || main).focus({
+            preventScroll: true,
+          });
+        else if (focused?.isConnected) focused.focus({ preventScroll: true });
         else main.focus({ preventScroll: true });
       } else {
         $("aside").hidden = true;
@@ -294,9 +298,9 @@ function page(key) {
   window.scrollTo(0, 0);
 }
 const prompts = {
-  Task: "What should be different when this is done?",
-  Bug: "What happened, and what did you expect?",
-  Feature: "Who needs this and why?",
+  Task: "Which changes should this task cover?",
+  Bug: "Which affected behavior should this fix cover?",
+  Feature: "Which capabilities should the first version include?",
   Initiative: "What outcome should the team aim for?",
   Incident: "What is affected and what needs checking?",
   "On-call": "Who covers the shift and what needs handing over?",
@@ -318,7 +322,6 @@ function home() {
   input.placeholder = "Describe a task, idea or problem…";
   input.oninput = () => {
     draft.title = input.value;
-    draft.kind = "";
     mark();
   };
   label.append(input);
@@ -329,9 +332,7 @@ function home() {
     ["Fix a bug", "Bug"],
   ])
     paths.append(button(text, () => compose(kind), "secondary"));
-  paths.append(
-    button("Continue →", () => compose(draft.kind || suggest(input.value))),
-  );
+  paths.append(button("Continue →", () => compose(draft.kind)));
   box.append(
     label,
     el(
@@ -348,6 +349,14 @@ function home() {
         button(
           text,
           () => {
+            if (
+              (draft.title || draft.detail || draft.parent || draft.kind) &&
+              !window.confirm(
+                "Replace the current draft, including its details and initiative?",
+              )
+            )
+              return;
+            Object.assign(draft, { detail: "", parent: "", kind: "" });
             input.value = text;
             input.oninput();
             input.focus();
@@ -357,6 +366,19 @@ function home() {
       );
     box.append(examples);
   }
+  if (draft.title || draft.detail || draft.parent || draft.kind)
+    box.append(
+      button(
+        "Clear draft",
+        () => {
+          Object.assign(draft, { title: "", detail: "", kind: "", parent: "" });
+          mark();
+          home();
+          $("#request").focus();
+        },
+        "link",
+      ),
+    );
   main.append(el("h1", current.name), box);
   if (!current.items.length)
     main.append(
@@ -415,6 +437,8 @@ function compose(kind, parent) {
   const preview = el("article");
   preview.role = "status";
   const question = el("label");
+  const prompt = el("span");
+  question.append(prompt, answer);
   const parentLabel = el("label", "Initiative");
   const parentSelect = select(
     [["", "Standalone"], ...entries("Initiatives").map((i) => [i.id, i.title])],
@@ -428,7 +452,7 @@ function compose(kind, parent) {
   parentLabel.append(parentSelect);
   const type = select(
     Object.keys(prompts).map((k) => [k, k]),
-    kind,
+    kind || suggest(d.title),
     (v) => {
       d.kind = v;
       mark();
@@ -436,10 +460,10 @@ function compose(kind, parent) {
     },
   );
   function update() {
-    question.replaceChildren(prompts[d.kind] + " (optional)", answer);
-    parentLabel.hidden = !groups.Work.includes(d.kind);
+    prompt.textContent = prompts[type.value] + " (optional)";
+    parentLabel.hidden = !groups.Work.includes(type.value);
     preview.replaceChildren(
-      el("small", d.kind + " · " + current.name),
+      el("small", type.value + " · " + current.name),
       el("h2", d.title.trim() || "Untitled draft"),
       el("p", d.detail.trim() || "No additional details"),
     );
@@ -449,18 +473,16 @@ function compose(kind, parent) {
   title.oninput = () => {
     d.title = title.value;
     mark();
+    if (!d.kind) type.value = suggest(d.title);
     title.setCustomValidity("");
     update();
   };
   answer.oninput = () => {
     d.detail = answer.value;
     mark();
-    updatePreview();
-  };
-  function updatePreview() {
     preview.querySelector("p").textContent =
       d.detail.trim() || "No additional details";
-  }
+  };
   const titleLabel = el("label", "Request or title");
   titleLabel.append(title);
   const typeLabel = el("label", "Type");
@@ -483,7 +505,11 @@ function compose(kind, parent) {
     act(async () => {
       hydrate(
         await api("add", {
-          intake: { ...d, parent: parentLabel.hidden ? "" : d.parent },
+          intake: {
+            ...d,
+            kind: type.value,
+            parent: parentLabel.hidden ? "" : d.parent,
+          },
         }),
       );
       return detail(current.items[0]);
@@ -491,7 +517,7 @@ function compose(kind, parent) {
   };
   main.append(form);
   update();
-  (d.title ? answer : title).focus();
+  if (!d.title) title.focus();
 }
 function row(item) {
   const node = button("", () => detail(item), "entry");
@@ -612,6 +638,15 @@ async function flow(item, step, example) {
     button("← Work", () => list("Work"), "link"),
     el("h1", item.title),
   );
+  main.append(
+    el(
+      "small",
+      item.kind +
+        (current.sample && ["conflict", "wrap", "tokens"].includes(item.id)
+          ? " · Sample"
+          : " · Local draft"),
+    ),
+  );
   if (example)
     main.append(
       el(
@@ -631,6 +666,7 @@ async function flow(item, step, example) {
       ),
     ),
   );
+  actions.children[step - 2].setAttribute("aria-current", "step");
   main.append(actions, $("#flow").content.cloneNode(true));
   all("section").forEach((node, i) => (node.hidden = i + 2 !== step));
   if (!example) {
@@ -640,11 +676,18 @@ async function flow(item, step, example) {
   } else sourceList($(".docs"), sources.slice(0, 3));
   const draft = item.draft;
   const status = $("[role=status]");
+  const derivedTitle =
+    !example &&
+    (item.title === draft.problem.trim() || item.title === "Untitled work");
   for (const field of all("textarea")) {
     field.value = draft[field.id];
     field.oninput = () => {
       draft[field.id] = field.value;
       mark(item);
+      if (field.id === "problem" && derivedTitle) {
+        item.title = field.value.trim() || "Untitled work";
+        $("main > h1").textContent = item.title;
+      }
     };
   }
   all("[data-page]").forEach(

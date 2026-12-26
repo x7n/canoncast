@@ -255,7 +255,14 @@ export class Local {
           } else if (action === "save") {
             if (!item || !groups.Work.some((kind) => kind === item.kind))
               throw new Invalid();
-            item.draft = validateDraft(input.draft);
+            const draft = validateDraft(input.draft);
+            if (
+              item.id !== "tokens" &&
+              (item.title === item.draft.problem.trim() ||
+                item.title === "Untitled work")
+            )
+              item.title = draft.problem.trim() || "Untitled work";
+            item.draft = draft;
             item.revision++;
             item.capturedAt = now();
             this.db

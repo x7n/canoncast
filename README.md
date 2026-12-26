@@ -80,44 +80,54 @@ Stop with Ctrl+C. Use a trusted single-user machine. The loopback API
 checks Host and browser Origin but local programs can access every workspace.
 Only use public-safe synthetic data. No external writes or live connectors.
 
-Create a workspace with **+ New workspace**. Switch with the name menu.
-Each starts with the same example. Repeated spaces in names collapse to one. Bookmark the URL including its workspace
-ID to reopen it. Save before closing and wait for Saved. Navigating within
-the app also saves. Each field allows 10,000 UTF-16 units. If another tab
-saved first, copy your edits elsewhere, reload and reconcile manually.
+The base URL opens the last selected workspace. Bookmark the URL including
+the workspace ID to open a specific one. Repeated spaces in names collapse
+to one. Intake and work fields allow 10,000 UTF-16 units. They autosave
+after a short pause and before navigation. Wait for Saved before closing.
+Oversized fields stay editable until shortened. If another tab saved first,
+copy your edits elsewhere, reload and reconcile manually.
 
-1. Check Knowledge against the linked project sources at merge 478f3ac.
-   Links open GitHub on demand and may require repository access. Orca and
-   Codex credits describe the build tools. Dates and revisions identify merges.
-2. Edit the synthetic token analytics request. Check that Brief reflects the
-   change, collapses line breaks within each fact, cites the pilot exclusions
-   and still flags unknown evidence and ownership. This fixed template uses
-   the existing intake and briefing plugins. It cannot infer a new topic,
-   detect arbitrary contradictions or revise the proposed steps for you.
-3. Edit Plan and compare both changes in Handoff. Download the plain text
-   and compare with Copy brief in a local editor. Clipboard access depends
-   on browser permissions. Review before manually pasting into Orca.
-4. Add Brief notes and save. In Plugins disable Cited fields. Try Brief
-   and inspect the denial. Switch workspaces and verify unchanged notes and
-   settings there. Restart the server, reopen the first workspace, enable
-   Cited fields and verify notes in Handoff and both runs in Plugins.
-5. Inspect Simulation. Repeat at phone width.
-   Check the same angular mark in the sidebar and browser tab. Use Tab and
-   Shift+Tab to check the visible focus ring and Enter to open a step.
-   The connected layers on Home are an illustration of the workflow.
-   No runners, live data or telemetry are connected.
-   Clipboard copies and downloaded files survive reload. Use synthetic input only.
+1. Start on Overview. Type “Fix a broken export” and continue. Check the
+   suggested Bug type, change it to Task, and answer the optional question.
+   Confirm the preview updates. Create the item and review its request.
+   Explicit types survive title edits. For new work items the problem also sets the title. Direct actions use the same draft. Suggestions
+   are local keyword matches. One pending draft is shared by paths within
+   each workspace. Clear it on Overview before starting a different idea.
+2. Use New workspace and verify all sections start empty. Create an
+   initiative, add a linked task and check Related in both directions.
+   Try a standalone bug too. Use All workspaces or the switcher to return
+   to Canon Cast. Check that the first request remains isolated.
+3. Open Operations and follow the sample incident to on-call and the runbook.
+   Explore Systems & repos and Dependencies. Knowledge links to a fixed
+   GitHub snapshot at 478f3ac and may require access. Orca and Codex credits
+   describe the build tools. Dates and revisions identify merges.
+4. In Work, open Track AI token use by workflow. This optional example has
+   fixed plugin assumptions and a simulated runner comparison. Edit the
+   scope, check the cited Brief and edit Plan. Compare both edits in Handoff
+   with the downloaded text and Copy brief in a local editor. Review before
+   manually pasting into Orca. Clipboard access depends on browser settings.
+   Other tasks, features and bugs use only their local request fields.
+   The plugins collapse line breaks in facts and cannot infer contradictions.
+5. Repeat at phone width and use Tab, Shift+Tab and Enter to test navigation.
+   Add Brief notes. In Plugins disable Cited fields. Try Brief and inspect
+   the denial. Restart, reopen the workspace and verify drafts, links and
+   settings. Enable Cited fields and verify notes in Handoff and both runs
+   in Plugins. Reopen Plugins to refresh activity from other tabs.
+   Copies and downloads survive independently of local storage.
+   No telemetry, live operations, connected runners or dispatch.
 
-This design rehearsal tests whether a reviewer can transfer both edits,
-sources and unresolved decisions in one pass compared with manually assembling
-the demo output and notes. Stop and discard the draft if any blocker or
-citation disappears. No effort or product impact has been measured.
+Compare transferring edits, sources and unresolved decisions against manually
+assembling the demo output and notes. Stop if any blocker or citation disappears.
+No effort or product impact has been measured.
 
 ### Storage and plugin contract
 
 SQLite lives in `~/.canoncast/workspace.sqlite` (override the directory
-with `CANONCAST_HOME` outside the checkout). Schema migration 0 → 1 creates
-workspaces, immutable draft/configuration revisions and events atomically.
+with `CANONCAST_HOME` outside the checkout). Schema 2 stores workspaces,
+intake, linked items, append-only changes, selection and events atomically.
+The migration from schema 1 keeps each existing workspace as a sample with
+its token draft, history, settings and ID. Fresh installs seed one Canon Cast
+sample. Additional workspaces start empty.
 Unknown versions stop startup. Data is unencrypted and history grows without
 pruning. Stop before backing up the whole directory. On damage preserve it,
 restore a known good copy or start with a fresh directory. No history restore UI.
@@ -131,11 +141,12 @@ renders, leaving prior copies and history intact. Plugins shows the latest
 50 events with execution ID, actor, API, revision and outcome. Failed runs
 can be retried. A storage failure rolls back the transaction including events.
 
-Optional browser regression with a running disposable instance, Chrome and
-Playwright Core installed separately (creates one synthetic workspace per run):
-`PLAYWRIGHT_CORE=/absolute/path/to/playwright-core/index.mjs node scripts/browser.mjs`.
-It checks same-tab bookmark switching with unsaved notes, refreshed citations
-after Save, plugin transitions and narrow layouts.
-Oversized fields stay editable in the tab and block save and navigation until shortened.
-Reopen Plugins to refresh the event list after activity in another tab.
-The browser suite also saves and restores a maximum-size escaped draft through the HTTP API.
+For optional Chrome checks use a disposable instance with a fresh
+`CANONCAST_HOME`. These scripts add synthetic workspaces and change data.
+
+```sh
+tools=$(mktemp -d)
+npm install --prefix "$tools" playwright-core
+NODE_PATH="$tools/node_modules" node scripts/workspace-browser.mjs
+NODE_PATH="$tools/node_modules" node scripts/browser.mjs
+```
