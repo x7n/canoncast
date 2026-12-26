@@ -84,7 +84,7 @@ Stop with Ctrl+C. The loopback server serves a fixed set of files from memory.
    Explicit types survive title edits. For new work items the problem also sets the title. Direct actions use the same draft. Suggestions
    are local keyword matches. One pending draft is shared by paths within
    each workspace. Clear it on Overview before starting a different idea.
-2. Use New workspace and verify all sections start empty. Create an
+2. Use New workspace with a unique name (spaces are normalized) and verify all sections start empty. Create an
    initiative with a unique title, add a linked task and check Related in both directions.
    Try a standalone bug too. Use All workspaces or the switcher to return
    to Canon Cast. Check that the first request remains isolated.

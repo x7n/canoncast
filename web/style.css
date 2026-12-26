@@ -613,3 +613,11 @@ form button {
     padding-inline: 6px;
   }
 }
+#assessment p,
+#goal,
+form article p,
+form article h2,
+main > h1,
+.entry span {
+  white-space: pre-wrap;
+}

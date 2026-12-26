@@ -82,10 +82,14 @@ function newSpace() {
   form.append(label, error, button("Create workspace"));
   form.onsubmit = (e) => {
     e.preventDefault();
-    const value = name.value.trim();
+    const value = name.value.trim().replace(/\s+/g, " ");
     if (
       !value ||
-      spaces.some((s) => s.name.toLowerCase() === value.toLowerCase())
+      spaces.some(
+        (s) =>
+          s.name.trim().replace(/\s+/g, " ").toLowerCase() ===
+          value.toLowerCase(),
+      )
     ) {
       error.textContent = "Enter a unique workspace name.";
       name.focus();

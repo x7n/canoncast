@@ -82,6 +82,9 @@ try {
     await click(/Standalone/);
     assert.match(await page.innerText("main"), /Linked example/);
     await click("New workspace");
+    await page.fill("input", "Canon  Cast");
+    await page.press("input", "Enter");
+    assert.match(await page.innerText("main"), /unique workspace/);
     await page.fill("input", "Empty");
     await page.press("input", "Enter");
     assert.match(await page.innerText("main"), /workspace is empty/);
@@ -100,10 +103,14 @@ try {
       await click("Work");
       await click(/Track AI token/);
       await page.fill("#scope", scope);
+      await page.fill("#acceptance", "Keep A  B");
+      await click("Brief");
+      assert.match(await page.innerText("#assessment"), /Keep A  B/);
       await click("Handoff");
       const text = await page.textContent("#output");
       assert.ok(text.includes(scope));
-      refs.add(text.match(/request-[\w-]+@2#Scope/)[0]);
+      assert.ok(text.includes("Keep A  B"));
+      refs.add(text.match(/request-[\w-]+@3#Scope/)[0]);
     }
     assert.equal(refs.size, 2);
     await page.close();
