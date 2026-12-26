@@ -31,6 +31,13 @@ try {
   await page.waitForSelector('#name:has-text("Canon Cast")');
   await page.goto(bookmark);
   await page.waitForSelector('#name:has-text("' + name + '")');
+  await go(4);
+  const longPlan = "x".repeat(10000) + "Review required";
+  await page.fill("#plan", longPlan);
+  await go(5);
+  await page.waitForSelector('#error:has-text("Shorten plan")');
+  assert.equal(await page.inputValue("#plan"), longPlan);
+  await page.fill("#plan", "Review required");
   await go(5);
   await page.waitForSelector('#output:has-text("Count retries once per step")');
   await page.waitForSelector('#output:has-text("Count retries once")');

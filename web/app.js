@@ -88,10 +88,10 @@ window.onbeforeunload = (event) => {
   }
 };
 for (const field of all("textarea")) {
-  field.maxLength = 10000;
   field.oninput = () => {
     current.draft[field.id] = field.value;
     dirty = true;
+    $("#error").textContent = sizeError();
     $("#state").textContent = "Unsaved";
     $("#save").disabled = false;
   };
@@ -130,7 +130,18 @@ function update(data) {
     }),
   );
 }
+function sizeError() {
+  const field = Object.keys(current.draft).find(
+    (key) => current.draft[key].length > 10000,
+  );
+  return field
+    ? "Shorten " +
+        field +
+        " to 10,000 UTF-16 units before saving. Your edit is still in this tab."
+    : "";
+}
 async function save() {
+  if (dirty && sizeError()) throw Error(sizeError());
   if (dirty) {
     update(await api("save", { draft: current.draft }));
     $("#assessment").textContent =

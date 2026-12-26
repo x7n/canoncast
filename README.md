@@ -136,3 +136,4 @@ Playwright Core installed separately (creates one synthetic workspace per run):
 `PLAYWRIGHT_CORE=/absolute/path/to/playwright-core/index.mjs node scripts/browser.mjs`.
 It checks same-tab bookmark switching with unsaved notes, refreshed citations
 after Save, plugin transitions and narrow layouts.
+Oversized fields stay editable in the tab and block save and navigation until shortened.

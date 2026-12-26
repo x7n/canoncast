@@ -524,3 +524,7 @@ button:disabled {
 [hidden] {
   display: none !important;
 }
+article > p > code {
+  display: inline;
+  color: var(--mint);
+}
