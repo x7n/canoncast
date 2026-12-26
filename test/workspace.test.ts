@@ -178,7 +178,7 @@ test("terminal and bidi control characters cannot conceal handoff fields", () =>
     },
   );
   assert.doesNotMatch(result.handoff, /[\x1b\x9b\u202e]/);
-  assert.ok(result.text.includes("\\u001b[8m"));
+  assert.ok(result.text.includes("\\u001b\\u005b8m"));
 });
 
 test("snapshot metadata cannot inject handoff sections or terminal controls", () => {
