@@ -2,36 +2,43 @@
 <html lang="en">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="/web/mark.svg" type="image/svg+xml" />
   <title>Canon Cast · Workspace</title>
   <link rel="stylesheet" href="/web/style.css" />
   <script type="module" src="/web/app.js"></script>
   <body>
     <aside>
       <strong class="brand"
-        ><svg viewBox="0 0 32 32" width="32" aria-hidden="true">
-          <rect width="32" height="32" rx="9" fill="#3755dc" />
-          <path
-            d="M23 9a10 10 0 1 0 0 14M20 13a5 5 0 1 0 0 6"
-            stroke="white"
-            stroke-width="3"
-            fill="none"
-          /></svg
-        >Canon Cast</strong
+        ><img src="/web/mark.svg" width="36" height="36" alt="" />Canon
+        Cast</strong
       >
       <nav aria-label="Workspace">
-        <button data-page="0">⌂　Home</button>
-        <button data-page="1">▤　Knowledge</button>
+        <button data-page="0">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M2 9 10 2l8 7v9h-6v-6H8v6H2Z" /></svg
+          >Home
+        </button>
+        <button data-page="1">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M10 5Q6 2 2 4v12q4-2 8 1 4-3 8-1V4q-4-2-8 1v12" /></svg
+          >Knowledge
+        </button>
         <small>Token analytics</small>
-        <button data-page="2">01　Request</button>
-        <button data-page="3">02　Brief</button>
-        <button data-page="4">03　Plan</button>
-        <button data-page="5">04　Handoff</button>
-        <button data-page="6">◎　Simulation</button>
+        <button data-page="2"><span aria-hidden="true">01</span>Request</button>
+        <button data-page="3"><span aria-hidden="true">02</span>Brief</button>
+        <button data-page="4"><span aria-hidden="true">03</span>Plan</button>
+        <button data-page="5"><span aria-hidden="true">04</span>Handoff</button>
+        <button data-page="6">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="8" />
+            <path d="m8 6 6 4-6 4Z" /></svg
+          >Simulation
+        </button>
       </nav>
       <footer>Local rehearsal<br />Edits reset on reload</footer>
     </aside>
     <div class="workspace">
-      <header>Workspace　 /　 Canon Cast <span>●　Local only</span></header>
+      <header>Workspace　 /　 Canon Cast <span>Local only</span></header>
       <main tabindex="-1">
         <section>
           <small>Workspace overview</small>
@@ -39,11 +46,80 @@
           <p>Build Canon Cast with its own refinement workflow.</p>
           <article class="hero">
             <svg
-              id="waves"
-              viewBox="0 0 400 260"
-              preserveAspectRatio="none"
+              class="network"
+              viewBox="0 0 420 280"
               aria-hidden="true"
-            ></svg>
+              fill="none"
+            >
+              <defs>
+                <linearGradient id="glass" x2="0.8" y2="1">
+                  <stop stop-color="#64f7d1" stop-opacity=".55" />
+                  <stop offset=".45" stop-color="#163a40" stop-opacity=".96" />
+                  <stop offset="1" stop-color="#337e75" />
+                </linearGradient>
+                <g id="tile" stroke-linejoin="round">
+                  <path d="M-78 0v10l78 45 78-45V0" fill="#101b26" />
+                  <path d="M-78 0 0-45 78 0 0 45Z" />
+                  <path d="M0 45v10" />
+                </g>
+                <g id="node" stroke="currentColor">
+                  <path d="M-14 0v7l14 8 14-8V0" fill="#151f29" />
+                  <path d="M-14 0 0-8 14 0 0 8Z" fill="currentColor" />
+                </g>
+              </defs>
+              <g stroke="#53746e" stroke-dasharray="3 5">
+                <path
+                  d="M-20 0 460 276M-20 280 460 4M0 32 420 274M0 248 420 6M204 2v270"
+                />
+              </g>
+              <g stroke="#8c91df" stroke-width="1.4">
+                <path
+                  d="m204 170-103-59V74L18 26M204 170l108-62V73l120-69M204 170l-101 58H38"
+                />
+              </g>
+              <g stroke="#6eeacd" stroke-width="1.4">
+                <path
+                  d="M204 138h103l64 37h65M204 138H98l-53 31H0M204 138v58l86 50h67l72 42"
+                />
+              </g>
+              <g color="#aeafff">
+                <use href="#node" x="101" y="71" />
+                <use href="#node" x="312" y="70" />
+                <use href="#node" x="83" y="224" />
+              </g>
+              <g color="#71f5d3">
+                <use href="#node" x="45" y="165" />
+                <use href="#node" x="371" y="171" />
+                <use href="#node" x="318" y="242" />
+              </g>
+              <use
+                href="#tile"
+                x="204"
+                y="167"
+                stroke="#9999ee"
+                fill="#373753"
+              />
+              <use
+                href="#tile"
+                x="204"
+                y="138"
+                stroke="#8bc1cc"
+                fill="#265462"
+              />
+              <use
+                href="#tile"
+                x="204"
+                y="109"
+                stroke="#91ffe3"
+                fill="url(#glass)"
+              />
+              <image
+                href="/web/mark.svg"
+                width="48"
+                height="48"
+                transform="matrix(1 .575 -1 .575 204 81)"
+              />
+            </svg>
             <small>In refinement　 /　 Plugin</small>
             <h2>Token usage analytics</h2>
             <p>

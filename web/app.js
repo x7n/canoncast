@@ -1,14 +1,6 @@
 import { initial, prepare, sources } from "/dist/src/workspace.js";
 const $ = (selector) => document.querySelector(selector);
 const all = (selector) => document.querySelectorAll(selector);
-for (let i = 0; i < 38; i++) {
-  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute(
-    "d",
-    `M0 ${210 + i * 2} C130 ${210 - i * 6},180 ${-140 + i * 11},420 ${170 - i * 5}`,
-  );
-  $("#waves").append(path);
-}
 function sourceList(node, entries) {
   for (const [name, summary, url, sha] of entries) {
     const link = document.createElement("a");
@@ -72,7 +64,6 @@ function show(page) {
   $("#output").textContent = result.handoff;
   all("section").forEach((section, index) => (section.hidden = index !== page));
   all("nav button").forEach((button, index) => {
-    button.setAttribute("aria-label", button.textContent.split("　")[1]);
     button.setAttribute("aria-current", index === page ? "page" : "false");
   });
   $("main").focus({ preventScroll: true });

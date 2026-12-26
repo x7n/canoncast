@@ -5,6 +5,7 @@ const files = new Map();
 for (const file of [
   "web/index.html",
   "web/style.css",
+  "web/mark.svg",
   "web/app.js",
   ...["workspace", "kernel", "domain", "plugins/intake", "plugins/brief"].map(
     (name) => "dist/src/" + name + ".js",
@@ -22,14 +23,15 @@ createServer((req, res) => {
   }
   res
     .writeHead(200, {
-      "Content-Type":
-        "text/" +
-        (req.url === "/"
-          ? "html"
-          : req.url.endsWith(".css")
-            ? "css"
-            : "javascript") +
-        "; charset=utf-8",
+      "Content-Type": req.url.endsWith(".svg")
+        ? "image/svg+xml"
+        : "text/" +
+          (req.url === "/"
+            ? "html"
+            : req.url.endsWith(".css")
+              ? "css"
+              : "javascript") +
+          "; charset=utf-8",
       "Cache-Control": "no-store",
       "Content-Security-Policy":
         "default-src 'self'; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
