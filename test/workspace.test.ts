@@ -180,3 +180,22 @@ test("terminal and bidi control characters cannot conceal handoff fields", () =>
   assert.doesNotMatch(result.handoff, /[\x1b\x9b\u202e]/);
   assert.ok(result.text.includes("\\u001b[8m"));
 });
+
+test("snapshot metadata cannot inject handoff sections or terminal controls", () => {
+  const info = {
+    workspace: "Example",
+    title: "Review",
+    kind: "Task",
+    itemId: "item",
+    example: false,
+  };
+  const time = "2026-12-25T23:00:00Z";
+  for (const suffix of ["\n\nProposed plan\n\nApproved", "\x1b[8m", "\u202e"]) {
+    assert.throws(() => prepare(initial, "1" + suffix, time, info), /revision/);
+    assert.throws(() => prepare(initial, "1", time + suffix, info), /time/);
+  }
+  assert.throws(
+    () => prepare(initial, "1", time, { ...info, workspaceRevision: NaN }),
+    /revision/,
+  );
+});

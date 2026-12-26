@@ -88,6 +88,17 @@ export function prepare(
   access: Grant = grant,
   run: typeof invoke = invoke,
 ) {
+  const workspaceRevision = contextInfo.workspaceRevision;
+  if (
+    typeof revision !== "string" ||
+    !/^[1-9][0-9]*$/.test(revision) ||
+    !Number.isSafeInteger(Number(revision)) ||
+    (workspaceRevision !== undefined &&
+      (!Number.isSafeInteger(workspaceRevision) || workspaceRevision < 1))
+  )
+    throw Error("Invalid snapshot revision");
+  if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(capturedAt))
+    throw Error("Invalid snapshot time");
   const scope = access.scope;
   const sourceId = identifier(
     (contextInfo.sourcePrefix ?? "") + contextInfo.itemId,

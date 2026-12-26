@@ -135,3 +135,4 @@ Unicode line separators, terminal controls and directional controls. Unusual
 IDs use a reserved encoded prefix and hexadecimal Unicode code points in
 handoffs. Stored keys are unchanged. Execution failures name the failing
 plugin separately from access denials.
+The renderer accepts positive safe integer revisions and UTC timestamps ending in Z with seconds or milliseconds.
