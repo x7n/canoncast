@@ -127,3 +127,9 @@ Opening Brief, Plan or Handoff invokes the pipeline. Disabling stops new
 renders, leaving prior copies and history intact. Plugins shows the latest
 50 events with execution ID, actor, API, revision and outcome. Failed runs
 can be retried. A storage failure rolls back the transaction including events.
+
+Optional browser regression with a running disposable instance, Chrome and
+Playwright Core installed separately (creates one synthetic workspace per run):
+`PLAYWRIGHT_CORE=/absolute/path/to/playwright-core/index.mjs node scripts/browser.mjs`.
+It checks same-tab bookmark switching with unsaved notes, refreshed citations
+after Save, plugin transitions and narrow layouts.

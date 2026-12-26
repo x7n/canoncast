@@ -55,7 +55,11 @@ async function api(action, params = {}) {
     );
   return response.json();
 }
-async function act(work) {
+let pending = Promise.resolve();
+function act(work) {
+  pending = pending.then(() => perform(work));
+}
+async function perform(work) {
   document.body.inert = true;
   $("#error").textContent = "";
   try {
@@ -65,8 +69,11 @@ async function act(work) {
     window.scrollTo(0, 0);
   } finally {
     document.body.inert = false;
-    if (current) $("#spaces").value = current.id;
-    else for (const element of all("header,aside,main")) element.hidden = true;
+    if (current) {
+      $("#spaces").value = current.id;
+      history.replaceState(null, "", "#" + current.id);
+    } else
+      for (const element of all("header,aside,main")) element.hidden = true;
   }
 }
 window.onbeforeunload = (event) => {
@@ -119,15 +126,24 @@ function update(data) {
   );
 }
 async function save() {
-  if (dirty) update(await api("save", { draft: current.draft }));
+  if (dirty) {
+    update(await api("save", { draft: current.draft }));
+    $("#assessment").textContent =
+      "Reopen Brief to refresh the saved snapshot.";
+  }
 }
 async function openSpace(action, params) {
   await save();
   update(await api(action, params));
-  history.replaceState(null, "", "#" + current.id);
+
   await show(0);
 }
-$("#save").onclick = () => act(save);
+window.onhashchange = (event) => {
+  const id = new URL(event.newURL).hash.slice(1);
+  act(() => openSpace("open", { id: id || current.spaces[0].id }));
+};
+$("#save").onclick = () =>
+  act(() => ($("#notes").closest("section").hidden ? save() : show(3)));
 $("#spaces").onchange = (event) =>
   act(() => openSpace("open", { id: event.target.value }));
 $("#create").onclick = () =>
