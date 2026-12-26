@@ -1,0 +1,68 @@
+// Optional local Chrome checks against the running preview. See README.
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+const { chromium } = createRequire(import.meta.url)("playwright-core");
+const browser = await chromium.launch({ channel: "chrome" });
+try {
+  for (const width of [390, 1360]) {
+    const page = await browser.newPage({ viewport: { width, height: 850 } });
+    page.setDefaultTimeout(4000);
+    const click = (name) =>
+      page
+        .getByRole("button", { name, exact: typeof name === "string" })
+        .first()
+        .click();
+    await page.goto("http://127.0.0.1:4173/");
+    for (const [kind, request, scope, prompt] of [
+      [
+        "Bug",
+        "Fix export crash",
+        "Only cover CSV exports",
+        "affected behavior",
+      ],
+      ["Feature", "Enable filters", "Include date filters", "capabilities"],
+    ]) {
+      await page.fill("#request", request);
+      await click(/Continue/);
+      const type = page.locator("form select").first();
+      assert.equal(await type.inputValue(), kind);
+      await page.getByLabel(new RegExp(prompt)).fill(scope);
+      await page
+        .getByRole("combobox", { name: "Initiative" })
+        .selectOption("trial");
+      await click("Overview");
+      page.once("dialog", (dialog) => dialog.dismiss());
+      await click("Plan a rollout");
+      await click(/Continue/);
+      assert.equal(await type.inputValue(), kind);
+      assert.equal(
+        await page.getByRole("combobox", { name: "Initiative" }).inputValue(),
+        "trial",
+      );
+      await click("Create in Canon Cast");
+      await click("Handoff");
+      const output = await page.textContent("#output");
+      assert.ok(output.includes("Problem: " + request));
+      assert.ok(output.includes("Scope: " + scope));
+      assert.ok(!output.includes("token"));
+      await click("Overview");
+    }
+    await click("New workspace");
+    await page.fill("input", "Empty");
+    await page.press("input", "Enter");
+    assert.match(await page.innerText("main"), /workspace is empty/);
+    await page.fill("#request", "Private to this tab workspace");
+    await page.selectOption("#switch", "canon-cast");
+    assert.equal(await page.inputValue("#request"), "");
+    await click("All workspaces");
+    await click(/Empty ·/);
+    assert.equal(
+      await page.inputValue("#request"),
+      "Private to this tab workspace",
+    );
+    await page.close();
+    console.log("Passed at", width);
+  }
+} finally {
+  await browser.close();
+}

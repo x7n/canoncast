@@ -107,3 +107,14 @@ Stop with Ctrl+C. The loopback server serves a fixed set of files from memory.
 Compare transferring edits, sources and unresolved decisions against manually
 assembling the demo output and notes. Stop if any blocker or citation disappears.
 No effort or product impact has been measured.
+
+For an optional automated Chrome regression check, start the preview above.
+In another shell with Chrome installed, use a temporary Playwright installation
+outside the repository. The check exercises draft replacement cancellation,
+initiative links, bug and feature handoffs, and workspace isolation.
+
+```sh
+tools=$(mktemp -d)
+npm install --prefix "$tools" playwright-core
+NODE_PATH="$tools/node_modules" node scripts/workspace-browser.mjs
+```

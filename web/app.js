@@ -120,9 +120,9 @@ function page(key) {
   window.scrollTo(0, 0);
 }
 const prompts = {
-  Task: "What should be different when this is done?",
-  Bug: "What happened, and what did you expect?",
-  Feature: "Who needs this and why?",
+  Task: "Which changes should this task cover?",
+  Bug: "Which affected behavior should this fix cover?",
+  Feature: "Which capabilities should the first version include?",
   Initiative: "What outcome should the team aim for?",
   Incident: "What is affected and what needs checking?",
   "On-call": "Who covers the shift and what needs handing over?",
@@ -173,6 +173,13 @@ function home() {
         button(
           text,
           () => {
+            if (
+              (draft.title || draft.detail || draft.parent || draft.kind) &&
+              !window.confirm(
+                "Replace the current draft, including its details and initiative?",
+              )
+            )
+              return;
             Object.assign(draft, { detail: "", parent: "" });
             input.value = text;
             input.oninput();
