@@ -58,6 +58,7 @@ export function prepare(
   revision: string,
   capturedAt: string,
   contextInfo: {
+    itemId: string;
     workspace: string;
     title: string;
     example: boolean;
@@ -72,7 +73,7 @@ export function prepare(
     ticket: {
       scope,
       revision,
-      id: "request",
+      id: "request-" + contextInfo.itemId,
       facts: {
         Problem: statement(draft.problem),
         Scope: statement(draft.scope),
@@ -92,7 +93,7 @@ export function prepare(
           {
             scope,
             revision,
-            id: "proposal",
+            id: "proposal-" + contextInfo.itemId,
             facts: {
               Measure:
                 "Can a reviewer identify the highest known usage and flag incomplete totals?",
