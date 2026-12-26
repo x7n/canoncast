@@ -138,7 +138,7 @@ binds local-reviewer to one workspace and revision. Manual snapshot always
 has snapshot.read. Cited fields gets brief.render only while enabled.
 Opening Brief, Plan or Handoff invokes the pipeline. Disabling stops new
 renders, leaving prior copies and history intact. Plugins shows the latest
-50 events with execution ID, actor, API, revision and outcome. Titles show the current name. Item IDs and revisions identify the reviewed snapshot. Failed runs
+50 events with execution ID, actor, API, revision and outcome. Titles show the current name. Handoffs distinguish workspace and item revisions and include the item ID. Sample citations also carry a stable workspace source prefix. Failed runs
 can be retried. A storage failure rolls back the transaction including events.
 
 For optional Chrome checks use a disposable instance with a fresh

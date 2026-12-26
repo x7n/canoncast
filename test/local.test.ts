@@ -25,11 +25,15 @@ test("linked work, pending intake, revisions, grants and events survive restart 
   });
   const sample = app.request({ action: "open" });
   assert.equal(sample.space.sample, true);
-  assert.match(
-    app.request({ action: "run", id: sample.id, item: "tokens", revision: 1 })
-      .result!.handoff,
-    /token counts/,
-  );
+  const example = app.request({
+    action: "run",
+    id: sample.id,
+    item: "tokens",
+    revision: 1,
+  }).result!.handoff;
+  assert.match(example, /token counts/);
+  assert.match(example, /workspace revision 1 · item tokens · item revision 1/);
+  assert.match(example, /request-[\w-]+-tokens@1#Scope/);
   const beta = app.request({ action: "create", name: "Beta" });
   const { id, space } = app.request({ action: "create", name: "Alpha" });
   assert.deepEqual(space.items, []);
@@ -93,8 +97,11 @@ test("linked work, pending intake, revisions, grants and events survive restart 
   app.request({ action: "toggle", id, revision: 6 });
   const run = app.request({ action: "run", id, item, revision: 7 });
   assert.match(run.result!.handoff, /Check totals/);
+  assert.ok(run.result!.handoff.includes(`request-${item}@2#Scope`));
   assert.ok(
-    run.result!.handoff.includes(`Workspace ${id} · revision 2 · item ${item}`),
+    run.result!.handoff.includes(
+      `Workspace ${id} · workspace revision 7 · item ${item} · item revision 2`,
+    ),
   );
   assert.doesNotMatch(run.result!.handoff, /token counts/);
   assert.equal(run.events[0]?.execution, run.events[3]?.execution);

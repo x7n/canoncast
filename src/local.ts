@@ -237,7 +237,9 @@ export class Local {
               item.capturedAt,
               {
                 workspace: space.name,
-                itemId: space.sample ? meta.source + "-" + item.id : item.id,
+                itemId: item.id,
+                workspaceRevision: revision,
+                sourcePrefix: space.sample ? meta.source + "-" : "",
                 title: item.title,
                 kind: item.kind,
                 example: space.sample && item.id === "tokens",
