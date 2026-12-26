@@ -371,3 +371,50 @@ test("line separators cannot disguise a duplicate initiative or empty title", (t
     assert.throws(() => add(separator, 2, "Task"), Invalid);
   }
 });
+
+test("revision exhaustion cannot commit an unreadable workspace or item", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "canoncast-"));
+  t.after(() => rmSync(dir, { recursive: true }));
+  const path = join(dir, "max.sqlite");
+  const db = new DatabaseSync(path);
+  t.after(() => db.close());
+  legacy(db);
+  db.exec("INSERT INTO spaces VALUES('one','Example')");
+  const revision = Number.MAX_SAFE_INTEGER;
+  db.prepare("INSERT INTO revisions VALUES('one',?,?,?,1)").run(
+    revision,
+    new Date().toISOString(),
+    JSON.stringify(initial),
+  );
+  const app = new Local(path);
+  t.after(() => app.close());
+  const saved = app.request({ action: "open" });
+  assert.equal(saved.revision, revision);
+  assert.throws(
+    () => app.request({ action: "add", id: saved.id, revision, intake }),
+    Invalid,
+  );
+  assert.deepEqual(app.request({ action: "open" }), saved);
+  const { id } = app.request({ action: "create", name: "Separate" });
+  const added = app.request({ action: "add", id, revision: 1, intake });
+  const item = added.space.items[0]!;
+  db.prepare("UPDATE items SET entry=? WHERE space=?").run(
+    JSON.stringify({ ...item, revision }),
+    id,
+  );
+  assert.throws(
+    () =>
+      app.request({
+        action: "save",
+        id,
+        item: item.id,
+        revision: 2,
+        draft: initial,
+      }),
+    Invalid,
+  );
+  const unchanged = app.request({ action: "open", id });
+  assert.equal(unchanged.revision, 2);
+  assert.equal(unchanged.space.items[0]?.revision, revision);
+  assert.deepEqual(unchanged.space.items[0]?.draft, item.draft);
+});

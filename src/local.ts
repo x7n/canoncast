@@ -18,6 +18,16 @@ export class Invalid extends Error {}
 class PluginFailure extends Error {}
 const now = () => new Date().toISOString();
 
+function nextRevision(current: number) {
+  if (
+    !Number.isSafeInteger(current) ||
+    current < 1 ||
+    current >= Number.MAX_SAFE_INTEGER
+  )
+    throw new Invalid();
+  return current + 1;
+}
+
 function validateDraft(value: unknown) {
   if (!value || typeof value !== "object") throw new Invalid();
   const draft = { ...initial };
@@ -280,6 +290,7 @@ export class Local {
             failure = error.message;
           }
         } else {
+          revision = nextRevision(revision);
           let change;
           if (action === "toggle") {
             enabled = !enabled;
@@ -295,7 +306,7 @@ export class Local {
             )
               item.title = singleLine(draft.problem) || "Untitled work";
             item.draft = draft;
-            item.revision++;
+            item.revision = nextRevision(item.revision);
             item.capturedAt = now();
             this.db
               .prepare("UPDATE items SET entry=? WHERE space=? AND id=?")
@@ -371,7 +382,7 @@ export class Local {
             )
             .run(
               scope,
-              ++revision,
+              revision,
               now(),
               JSON.stringify(change),
               Number(enabled),

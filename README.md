@@ -137,3 +137,4 @@ handoffs. Stored keys are unchanged. Execution failures name the failing
 plugin separately from access denials.
 The renderer accepts positive safe integer revisions and UTC timestamps ending in Z with seconds or milliseconds.
 Impossible dates and times are rejected. Title checks fold line separators before checking for blank titles and duplicate initiative names.
+Writes that would exceed the safe integer revision range throw Invalid and leave the saved state readable.
