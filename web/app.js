@@ -1,14 +1,6 @@
 import { sources } from "/dist/src/workspace.js";
 const $ = (selector) => document.querySelector(selector);
 const all = (selector) => document.querySelectorAll(selector);
-for (let i = 0; i < 38; i++) {
-  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute(
-    "d",
-    `M0 ${210 + i * 2} C130 ${210 - i * 6},180 ${-140 + i * 11},420 ${170 - i * 5}`,
-  );
-  $("#waves").append(path);
-}
 function sourceList(node, entries) {
   for (const [name, summary, url, sha] of entries) {
     const link = document.createElement("a");
@@ -55,11 +47,13 @@ async function api(action, params = {}) {
     );
   return response.json();
 }
+let focusMain = false;
 let pending = Promise.resolve();
 function act(work) {
   pending = pending.then(() => perform(work));
 }
 async function perform(work) {
+  const focused = document.activeElement;
   document.body.inert = true;
   $("#error").textContent = "";
   try {
@@ -69,6 +63,9 @@ async function perform(work) {
     window.scrollTo(0, 0);
   } finally {
     document.body.inert = false;
+    if (focusMain) $("main").focus({ preventScroll: true });
+    else focused?.focus({ preventScroll: true });
+    focusMain = false;
     if (current) {
       $("#spaces").value = current.id;
       history.replaceState(null, "", "#" + current.id);
@@ -178,10 +175,9 @@ async function show(page) {
   }
   all("section").forEach((section, index) => (section.hidden = index !== page));
   all("nav button").forEach((button, index) => {
-    button.setAttribute("aria-label", button.textContent.split("　")[1]);
     button.setAttribute("aria-current", index === page ? "page" : "false");
   });
-  $("main").focus({ preventScroll: true });
+  focusMain = true;
   window.scrollTo(0, 0);
 }
 function render(result) {

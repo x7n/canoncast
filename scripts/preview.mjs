@@ -8,6 +8,7 @@ const files = new Map();
 for (const file of [
   "web/index.html",
   "web/style.css",
+  "web/mark.svg",
   "web/app.js",
   ...["workspace", "kernel", "domain", "plugins/intake", "plugins/brief"].map(
     (name) => "dist/src/" + name + ".js",
@@ -36,7 +37,11 @@ createServer(async (req, res) => {
             ? "css"
             : "javascript";
       res
-        .writeHead(200, { "Content-Type": "text/" + type + "; charset=utf-8" })
+        .writeHead(200, {
+          "Content-Type": req.url.endsWith(".svg")
+            ? "image/svg+xml"
+            : "text/" + type + "; charset=utf-8",
+        })
         .end(body);
       return;
     }

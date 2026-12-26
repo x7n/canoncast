@@ -102,6 +102,9 @@ saved first, copy your edits elsewhere, reload and reconcile manually.
    settings there. Restart the server, reopen the first workspace, enable
    Cited fields and verify notes in Handoff and both runs in Plugins.
 5. Inspect Simulation. Repeat at phone width.
+   Check the same angular mark in the sidebar and browser tab. Use Tab and
+   Shift+Tab to check the visible focus ring and Enter to open a step.
+   The connected layers on Home are an illustration of the workflow.
    No runners, live data or telemetry are connected.
    Clipboard copies and downloaded files survive reload. Use synthetic input only.
 
