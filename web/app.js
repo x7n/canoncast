@@ -173,6 +173,7 @@ function home() {
         button(
           text,
           () => {
+            Object.assign(draft, { detail: "", parent: "" });
             input.value = text;
             input.oninput();
             input.focus();
@@ -182,6 +183,18 @@ function home() {
       );
     box.append(examples);
   }
+  if (draft.title || draft.detail || draft.parent)
+    box.append(
+      button(
+        "Clear draft",
+        () => {
+          Object.assign(draft, { title: "", detail: "", kind: "", parent: "" });
+          home();
+          $("#request").focus();
+        },
+        "link",
+      ),
+    );
   main.append(el("h1", current.name), box);
   if (!current.items.length)
     main.append(
@@ -239,6 +252,8 @@ function compose(kind, parent) {
   const preview = el("article");
   preview.role = "status";
   const question = el("label");
+  const prompt = el("span");
+  question.append(prompt, answer);
   const parentLabel = el("label", "Initiative");
   const parentSelect = select(
     [["", "Standalone"], ...entries("Initiatives").map((i) => [i.id, i.title])],
@@ -258,7 +273,7 @@ function compose(kind, parent) {
     },
   );
   function update() {
-    question.replaceChildren(prompts[d.kind] + " (optional)", answer);
+    prompt.textContent = prompts[d.kind] + " (optional)";
     parentLabel.hidden = !groups.Work.includes(d.kind);
     preview.replaceChildren(
       el("small", d.kind + " · " + current.name),
@@ -275,12 +290,10 @@ function compose(kind, parent) {
   };
   answer.oninput = () => {
     d.detail = answer.value;
-    updatePreview();
-  };
-  function updatePreview() {
+
     preview.querySelector("p").textContent =
       d.detail.trim() || "No additional details";
-  }
+  };
   const titleLabel = el("label", "Request or title");
   titleLabel.append(title);
   const typeLabel = el("label", "Type");
@@ -312,7 +325,7 @@ function compose(kind, parent) {
   };
   main.append(form);
   update();
-  (d.title ? answer : title).focus();
+  if (!d.title) title.focus();
 }
 function row(item) {
   const node = button("", () => detail(item), "entry");
@@ -424,6 +437,15 @@ function flow(item, step, example) {
     button("← Work", () => list("Work"), "link"),
     el("h1", item.title),
   );
+  main.append(
+    el(
+      "small",
+      item.kind +
+        (current.sample && ["conflict", "wrap", "tokens"].includes(item.id)
+          ? " · Sample"
+          : " · Local draft"),
+    ),
+  );
   if (example)
     main.append(
       el(
@@ -443,6 +465,7 @@ function flow(item, step, example) {
       ),
     ),
   );
+  actions.children[step - 2].setAttribute("aria-current", "step");
   main.append(actions, $("#flow").content.cloneNode(true));
   all("section").forEach((node, i) => (node.hidden = i + 2 !== step));
   if (!example) {

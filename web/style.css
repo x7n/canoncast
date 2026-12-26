@@ -68,7 +68,7 @@ button {
 button:hover {
   background: #adffea;
 }
-:focus-visible {
+:focus-visible:not(main) {
   outline: 3px solid #c1bcff;
   outline-offset: 3px;
 }
@@ -368,7 +368,7 @@ article h2 {
     padding: 12px;
   }
   textarea {
-    min-height: 158px;
+    min-height: 140px;
   }
   .link {
     white-space: nowrap;
@@ -576,5 +576,40 @@ section h1 {
   nav button {
     padding: 8px 0;
     font-size: 12px;
+  }
+}
+
+#request,
+form textarea {
+  min-height: 82px;
+}
+select,
+input {
+  min-width: 0;
+  max-width: 100%;
+}
+.actions button,
+form button {
+  max-width: 100%;
+}
+.composer .actions:first-of-type button:last-child {
+  margin-left: auto;
+}
+@media (max-width: 620px) {
+  .composer .actions:first-of-type button:last-child {
+    width: 100%;
+  }
+  .composer .actions:first-of-type {
+    gap: 6px;
+  }
+  .actions {
+    margin-bottom: 10px;
+  }
+  .composer {
+    padding: 14px;
+  }
+  .composer .actions:first-of-type button.secondary {
+    flex: auto;
+    padding-inline: 6px;
   }
 }

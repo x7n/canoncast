@@ -78,25 +78,32 @@ With Node 22+ and `npm ci` complete, run `npm start` and open
 [the local workspace](http://127.0.0.1:4173/). Restart after source changes.
 Stop with Ctrl+C. The loopback server serves a fixed set of files from memory.
 
-1. Check Knowledge against the linked project sources at merge 478f3ac.
-   Links open GitHub on demand and may require repository access. Orca and
-   Codex credits describe the build tools. Dates and revisions identify merges.
-2. Edit the synthetic token analytics request. Check that Brief reflects the
-   change, collapses line breaks within each fact, cites the pilot exclusions
-   and still flags unknown evidence and ownership. This fixed template uses
-   the existing intake and briefing plugins. It cannot infer a new topic,
-   detect arbitrary contradictions or revise the proposed steps for you.
-3. Edit Plan and compare both changes in Handoff. Download the plain text
-   and compare with Copy brief in a local editor. Clipboard access depends
-   on browser permissions. Review before manually pasting into Orca.
-4. Inspect Simulation and reload to reset the tab. Repeat at phone width.
-   Check the same angular mark in the sidebar and browser tab. Use Tab and
-   Shift+Tab to check the visible focus ring and Enter to open a step.
-   The connected layers on Home are an illustration of the workflow.
-   No runners, live data, storage backend or telemetry are connected.
-   Clipboard copies and downloaded files survive reload. Use synthetic input only.
+1. Start on Overview. Type “Fix a broken export” and continue. Check the
+   suggested Bug type, change it to Task, and answer the optional question.
+   Confirm the preview updates. Create the item and review its request.
+   Direct task, initiative and bug actions use the same draft. Suggestions
+   are local keyword matches. One pending draft is shared by paths within
+   each workspace. Clear it on Overview before starting a different idea.
+2. Use New workspace and verify all sections start empty. Create an
+   initiative, add a linked task and check Related in both directions.
+   Try a standalone bug too. Use All workspaces or the switcher to return
+   to Canon Cast. Check that the first request remains isolated.
+3. Open Operations and follow the sample incident to on-call and the runbook.
+   Explore Systems & repos and Dependencies. Knowledge links to a fixed
+   GitHub snapshot at 478f3ac and may require access. Orca and Codex credits
+   describe the build tools. Dates and revisions identify merges.
+4. In Work, open Track AI token use by workflow. This optional example has
+   fixed plugin assumptions and a simulated runner comparison. Edit the
+   scope, check the cited Brief and edit Plan. Compare both edits in Handoff
+   with the downloaded text and Copy brief in a local editor. Review before
+   manually pasting into Orca. Clipboard access depends on browser settings.
+   Other tasks, features and bugs use only their local request fields.
+   The plugins collapse line breaks in facts and cannot infer contradictions.
+5. Repeat at phone width and use Tab, Shift+Tab and Enter to test navigation.
+   Reload resets all workspaces and drafts. Copies and downloads survive.
+   Use synthetic input only. No storage backend, telemetry, live operations,
+   connected runners or dispatch. Separation in memory provides no access control.
 
-This design rehearsal tests whether a reviewer can transfer both edits,
-sources and unresolved decisions in one pass compared with manually assembling
-the demo output and notes. Stop and discard the draft if any blocker or
-citation disappears. No effort or product impact has been measured.
+Compare transferring edits, sources and unresolved decisions against manually
+assembling the demo output and notes. Stop if any blocker or citation disappears.
+No effort or product impact has been measured.
