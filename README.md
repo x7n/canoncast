@@ -71,3 +71,50 @@ console.log(invoke(reviewer, preview, context));
 ## Next MVP slice
 
 Add a second synthetic snapshot that resolves the export conflict. Show the changed conclusion with both revisions and test that newly restricted evidence stays hidden. Keep the human decision and the [pilot clearance and measurement gates](docs/pilot.md) in place.
+
+## Preview the Canon Cast workspace
+
+With Node 22+ and `npm ci` complete, run `npm start` and open
+[the local workspace](http://127.0.0.1:4173/). Restart after source changes.
+Stop with Ctrl+C. The loopback server serves a fixed set of files from memory.
+
+1. Start on Overview. Type “Fix a broken export” and continue. Check the
+   suggested Bug type, change it to Task, and answer the optional question.
+   Confirm the preview updates. Create the item and review its request.
+   Explicit types survive title edits. For new work items the problem also sets the title. Direct actions use the same draft. Suggestions
+   are local keyword matches. One pending draft is shared by paths within
+   each workspace. Clear it on Overview before starting a different idea.
+2. Use New workspace with a unique name (spaces are normalized) and verify all sections start empty. Create an
+   initiative with a unique title, add a linked task and check Related in both directions.
+   Try a standalone bug too. Use All workspaces or the switcher to return
+   to Canon Cast. Check that the first request remains isolated.
+3. Open Operations and follow the sample incident to on-call and the runbook.
+   Explore Systems & repos and Dependencies. Knowledge links to a fixed
+   GitHub snapshot at 478f3ac and may require access. Orca and Codex credits
+   describe the build tools. Dates and revisions identify merges.
+4. In Work, open Track AI token use by workflow. This optional example has
+   fixed plugin assumptions and a simulated runner comparison. Edit the
+   scope, check the cited Brief and edit Plan. Compare both edits in Handoff
+   with the downloaded text and Copy brief in a local editor. Review before
+   manually pasting into Orca. Clipboard access depends on browser settings.
+   Other tasks, features and bugs use only their local request fields.
+   The plugins collapse line breaks in facts and cannot infer contradictions.
+5. Repeat at phone width and use Tab, Shift+Tab and Enter to test navigation.
+   Reload resets all workspaces and drafts. Copies and downloads survive.
+   Use synthetic input only. No storage backend, telemetry, live operations,
+   connected runners or dispatch. Separation in memory provides no access control.
+
+Compare transferring edits, sources and unresolved decisions against manually
+assembling the demo output and notes. Stop if any blocker or citation disappears.
+No effort or product impact has been measured.
+
+For an optional automated Chrome regression check, start the preview above.
+In another shell with Chrome installed, use a temporary Playwright installation
+outside the repository. The check exercises draft replacement cancellation,
+initiative links, handoff citations across reloads and workspace isolation.
+
+```sh
+tools=$(mktemp -d)
+npm install --prefix "$tools" playwright-core
+NODE_PATH="$tools/node_modules" node scripts/workspace-browser.mjs
+```
