@@ -139,3 +139,4 @@ The renderer accepts positive safe integer revisions and UTC timestamps ending i
 Impossible dates and times are rejected. Title checks fold line separators before checking for blank titles and duplicate initiative names.
 Writes that would exceed the safe integer revision range throw Invalid and leave the saved state readable.
 Migration validates the latest legacy capture time, revision and enabled flag before committing. The renderer escapes square brackets in untrusted fields to distinguish generated citations.
+Event integers outside the JavaScript safe range are returned as decimal strings. Sequence exhaustion at the SQLite integer limit rolls back logging operations.

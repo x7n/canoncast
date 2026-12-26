@@ -214,7 +214,7 @@ export class Local {
       const log = (plugin: string, transition: string) =>
         this.db
           .prepare(
-            "INSERT INTO events(space,revision,time,execution,plugin,transition,api,actor,item,itemRevision) VALUES(?,?,?,?,?,?,1,?,?,?)",
+            "INSERT INTO events(seq,space,revision,time,execution,plugin,transition,api,actor,item,itemRevision) VALUES((SELECT COALESCE(MAX(seq),0)+1 FROM events),?,?,?,?,?,?,1,?,?,?)",
           )
           .run(
             scope,
@@ -399,11 +399,19 @@ export class Local {
             log(briefing.id, enabled ? "enabled" : "disabled");
         }
       }
-      const events = this.db
-        .prepare(
-          "SELECT * FROM events WHERE space=? ORDER BY seq DESC LIMIT 50",
-        )
-        .all(scope);
+      const history = this.db.prepare(
+        "SELECT * FROM events WHERE space=? ORDER BY seq DESC LIMIT 50",
+      );
+      history.setReadBigInts(true);
+      const events = history.all(scope);
+      for (const event of events) {
+        for (const [name, value] of Object.entries(event)) {
+          if (typeof value === "bigint")
+            event[name] = Number.isSafeInteger(Number(value))
+              ? Number(value)
+              : value.toString();
+        }
+      }
       return {
         id,
         spaces: spaces(),

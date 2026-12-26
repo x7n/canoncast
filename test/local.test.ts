@@ -436,3 +436,34 @@ test("unrenderable legacy snapshot metadata rolls back migration", (t) => {
   assert.throws(() => new Local(path), Invalid);
   assert.equal(db.prepare("PRAGMA user_version").get()?.user_version, 1);
 });
+
+test("legacy event sequences survive the JavaScript safe integer boundary", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "canoncast-"));
+  t.after(() => rmSync(dir, { recursive: true }));
+  for (const seq of [9007199254740991n, 9007199254740992n]) {
+    const path = join(dir, String(seq) + ".sqlite");
+    const db = new DatabaseSync(path);
+    legacy(db);
+    db.exec("INSERT INTO spaces VALUES('one','Example')");
+    db.prepare("INSERT INTO revisions VALUES('one',1,?,?,1)").run(
+      new Date().toISOString(),
+      JSON.stringify(initial),
+    );
+    db.prepare(
+      "INSERT INTO events(seq,space,revision,transition) VALUES(?,'one',1,'completed')",
+    ).run(seq);
+    db.close();
+    const app = new Local(path);
+    try {
+      assert.equal(
+        String(app.request({ action: "open" }).events[0]?.seq),
+        String(seq),
+      );
+      const updated = app.request({ action: "toggle", id: "one", revision: 1 });
+      assert.equal(updated.events[0]?.seq, String(seq + 1n));
+      assert.doesNotThrow(() => JSON.stringify(updated));
+    } finally {
+      app.close();
+    }
+  }
+});
