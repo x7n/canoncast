@@ -18,7 +18,7 @@ For future contributors and agents, keep owner requirements separate from design
 
 ## Run the rehearsal
 
-Install Node.js 22 or newer with npm. From the repository root run
+Install Node.js 22.17+ on 22.x or 24+ with npm. From the repository root run
 
 ```sh
 npm ci
@@ -71,3 +71,67 @@ console.log(invoke(reviewer, preview, context));
 ## Next MVP slice
 
 Add a second synthetic snapshot that resolves the export conflict. Show the changed conclusion with both revisions and test that newly restricted evidence stays hidden. Keep the human decision and the [pilot clearance and measurement gates](docs/pilot.md) in place.
+
+## Local storage foundation
+
+The [local host](src/local.ts) is a synchronous TypeScript module for a
+trusted single user. Node supplies experimental SQLite. No browser, web
+server, live connector or plugin loader is included. Use synthetic data only.
+Run `npm test` to exercise the host against disposable databases. After
+`npm run build`, try this in a Node ES module from the repository root.
+
+```js
+import { Local } from "./dist/src/local.js";
+const app = new Local(":memory:");
+try {
+  const { id, revision } = app.request({ action: "create", name: "Example" });
+  const saved = app.request({
+    action: "add", id, revision,
+    intake: { title: "Check totals", detail: "", kind: "Task", parent: "" }
+  });
+  const item = saved.space.items[0].id;
+  console.log(app.request({ action: "run", id, revision: saved.revision, item }).result.handoff);
+} finally {
+  app.close();
+}
+```
+
+For persistence pass a file path outside the checkout in a private directory.
+Close and back up the database before upgrades. Schema 2 creates a sample on
+first use and migrates schema 1 token drafts, settings and history in place.
+New workspaces start empty. The most recently opened workspace is shared
+across clients. All mutations to existing workspaces require the latest
+workspace revision. A stale write throws Invalid. Reopen and reconcile.
+History grows without pruning and storage is unencrypted. Recovery requires
+restoring a stopped database from backup. Isolation is logical. The caller
+can open any workspace. Only trusted built-in plugins run in process.
+
+The [tests](test/local.test.ts) cover linked work, intake, restart, migration,
+scope and plugin failures. Cited fields can be toggled per workspace. Runs
+use the saved item and record the item and workspace revisions. The API
+returns the latest 50 events. A failed transaction rolls back its events too.
+This module covers request refinement only. No workflow release management,
+real approvals, agent execution or external writes are provided.
+
+### Intake and migration
+
+An empty legacy store receives the initial sample. Incomplete legacy event
+columns stop migration. Back up before upgrading. The schema 2 file format
+retains existing workspace, item and initiative IDs.
+
+Save pending work with the `intake` action. Suggestions are advisory. The host
+uses the supplied kind even when a title changes. Only Task, Bug and Feature
+can link to an initiative in the same workspace. A pending draft can retain
+its parent during a type change. To submit a standalone item from that draft,
+first save the intake with an empty parent. Adding unrelated work preserves
+the draft. An exact match consumes it. Pass `consumeIntake: true` when
+submitting a revised or inferred draft.
+
+### Reading handoffs
+
+The renderer folds line breaks in titles, workspace labels and ticket facts
+to spaces. It quotes nonblank notes and plans as JSON strings and escapes
+Unicode line separators, terminal controls and directional controls. Unusual
+IDs use a reserved encoded prefix and hexadecimal Unicode code points in
+handoffs. Stored keys are unchanged. Execution failures name the failing
+plugin separately from access denials.
