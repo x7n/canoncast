@@ -19,12 +19,14 @@
       </div>
       <button id="start">＋ New work</button>
       <nav aria-label="Workspace"></nav>
-      <footer>Local prototype<br />Reload clears edits</footer>
+      <footer>Local SQLite<br />Synthetic data only</footer>
     </aside>
     <div class="workspace">
       <header>
-        <b id="crumb"></b><span>Tab only · resets on reload</span>
+        <b id="crumb"></b><span id="state" aria-live="polite">Opening…</span
+        ><button id="save" disabled>Save</button>
       </header>
+      <div id="error" role="alert"></div>
       <main tabindex="-1"></main>
     </div>
     <template id="flow">
@@ -55,6 +57,13 @@
           fields are suggestions. Verify each statement before sharing.
         </p>
         <article id="assessment"></article>
+        <article>
+          <label>Brief notes for handoff<textarea id="notes"></textarea></label>
+          <p>
+            Reopen Brief to regenerate the assessment at the saved item
+            revision.
+          </p>
+        </article>
         <h2 class="constraints">Project constraints</h2>
         <div class="docs"></div>
         <button data-page="4">Edit plan　→</button>
@@ -77,7 +86,7 @@
         <h1>Share with Orca</h1>
         <p>
           Check the full text, then paste it into Orca yourself for design
-          review. Nothing is dispatched. Edits reset on reload.
+          review. Nothing is dispatched.
         </p>
         <button id="copy">Copy brief</button>
         <button id="download" class="secondary">Download .txt</button>

@@ -7,12 +7,14 @@ try {
   for (const width of [390, 1360]) {
     const page = await browser.newPage({ viewport: { width, height: 850 } });
     page.setDefaultTimeout(4000);
-    const click = (name) =>
-      page
+    const click = async (name) => {
+      await page
         .getByRole("button", { name, exact: typeof name === "string" })
         .first()
         .click();
-    await page.goto("http://127.0.0.1:4173/");
+      await page.waitForSelector("body:not([inert])");
+    };
+    await page.goto("http://127.0.0.1:4174/#canon-cast");
     for (const [kind, request, scope, prompt] of [
       [
         "Bug",
@@ -67,7 +69,8 @@ try {
     await title.fill("Rehearse read-only refinement");
     await click("Create in Canon Cast");
     assert.ok(await title.evaluate((node) => node.validity.customError));
-    await title.fill("Standalone");
+    const standalone = "Standalone " + Date.now();
+    await title.fill(standalone);
     await click("Create in Canon Cast");
     await click("Add linked task");
     assert.equal(
@@ -75,28 +78,34 @@ try {
         .locator("form select")
         .last()
         .evaluate((node) => node.selectedOptions[0].text),
-      "Initiative · Standalone",
+      "Initiative · " + standalone,
     );
     await title.fill("Linked example");
     await click("Create in Canon Cast");
-    await click(/Standalone/);
+    await click(new RegExp(standalone));
     assert.match(await page.innerText("main"), /Linked example/);
     await click("New workspace");
     await page.fill("input", "Canon  Cast");
     await page.press("input", "Enter");
     assert.match(await page.innerText("main"), /unique workspace/);
-    await page.fill("input", "Empty");
+    const name = "Empty " + Date.now();
+    await page.fill("input", name);
     await page.press("input", "Enter");
+    await page.waitForSelector("#request");
     assert.match(await page.innerText("main"), /workspace is empty/);
     await page.fill("#request", "Private to this tab workspace");
     await page.selectOption("#switch", "canon-cast");
+    await page.waitForSelector('h1:has-text("Canon Cast")');
     assert.equal(await page.inputValue("#request"), "");
     await click("All workspaces");
-    await click(/Empty ·/);
+    await click(new RegExp(name + " ·"));
     assert.equal(
       await page.inputValue("#request"),
       "Private to this tab workspace",
     );
+    await page.waitForSelector("#save:disabled");
+    await page.selectOption("#switch", "canon-cast");
+    await page.waitForSelector('h1:has-text("Canon Cast")');
     const refs = new Set();
     for (const scope of ["First scope", "Second scope"]) {
       await page.reload();
@@ -110,7 +119,7 @@ try {
       const text = await page.textContent("#output");
       assert.ok(text.includes(scope));
       assert.ok(text.includes("Keep A  B"));
-      refs.add(text.match(/request-[\w-]+@3#Scope/)[0]);
+      refs.add(text.match(/request-[\w-]+@\d+#Scope/)[0]);
     }
     assert.equal(refs.size, 2);
     await page.close();

@@ -578,6 +578,22 @@ section h1 {
     font-size: 12px;
   }
 }
+#save {
+  padding: 8px 14px;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+#error:not(:empty) {
+  padding: 16px 4%;
+  background: #42202a;
+  color: #ffc7ba;
+}
+#crumb {
+  flex: 1;
+  min-width: 0;
+}
 
 #request,
 form textarea {
