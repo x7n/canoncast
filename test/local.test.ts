@@ -327,3 +327,29 @@ test("a linked draft keeps its initiative across kind changes and SQLite reopen"
   assert.equal(restored.space.items[0]?.kind, "Bug");
   assert.deepEqual(restored.space.items[0]?.links, [parent]);
 });
+
+test("missing legacy settings stop upgrade before any schema or data changes", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "canoncast-"));
+  t.after(() => rmSync(dir, { recursive: true }));
+  const path = join(dir, "partial.sqlite");
+  const db = new DatabaseSync(path);
+  t.after(() => db.close());
+  legacy(db);
+  db.exec(
+    "ALTER TABLE revisions DROP COLUMN enabled; INSERT INTO spaces VALUES('one','Example')",
+  );
+  db.prepare("INSERT INTO revisions VALUES('one',1,?,?)").run(
+    new Date().toISOString(),
+    JSON.stringify(initial),
+  );
+  assert.throws(() => new Local(path), /enabled/);
+  assert.equal(db.prepare("PRAGMA user_version").get()?.user_version, 1);
+  assert.equal(
+    db.prepare("SELECT draft FROM revisions").get()?.draft,
+    JSON.stringify(initial),
+  );
+  assert.equal(
+    db.prepare("SELECT name FROM sqlite_master WHERE name='items'").get(),
+    undefined,
+  );
+});

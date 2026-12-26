@@ -40,12 +40,22 @@ export class Local {
         if (version !== 0 && version !== 1 && version !== 2)
           throw Error("Unsupported workspace schema");
         if (version !== 0) {
-          // Refuse incomplete legacy event tables before changing the schema.
+          // Fail before upgrading a partial database or treating absent grants as disabled.
+          this.db.prepare("SELECT id,name FROM spaces LIMIT 0");
+          this.db.prepare(
+            "SELECT space,revision,captured,draft,enabled FROM revisions LIMIT 0",
+          );
           this.db.prepare(
             "SELECT seq,space,revision,time,execution,plugin,transition,api,actor FROM events LIMIT 0",
           );
         }
-        if (version === 2) return;
+        if (version === 2) {
+          this.db.prepare("SELECT sample,source,intake FROM spaces LIMIT 0");
+          this.db.prepare("SELECT item,itemRevision FROM events LIMIT 0");
+          this.db.prepare("SELECT space,id,entry FROM items LIMIT 0");
+          this.db.prepare("SELECT key,space FROM selection LIMIT 0");
+          return;
+        }
         if (version === 0) {
           this.db.exec(`
             CREATE TABLE spaces(id TEXT PRIMARY KEY, name TEXT UNIQUE NOT NULL) STRICT;
@@ -126,7 +136,9 @@ export class Local {
       .prepare("INSERT INTO spaces(id,name,sample,source) VALUES(?,?,?,?)")
       .run(id, name, Number(sample), sample ? randomUUID() : id);
     this.db
-      .prepare("INSERT INTO revisions VALUES(?,1,?,?,1)")
+      .prepare(
+        "INSERT INTO revisions(space,revision,captured,draft,enabled) VALUES(?,1,?,?,1)",
+      )
       .run(id, now(), JSON.stringify(space));
     for (const item of items) this.insert(id, item);
     return id;
@@ -353,7 +365,9 @@ export class Local {
               .run(JSON.stringify(space.intake), scope);
           } else throw new Invalid();
           this.db
-            .prepare("INSERT INTO revisions VALUES(?,?,?,?,?)")
+            .prepare(
+              "INSERT INTO revisions(space,revision,captured,draft,enabled) VALUES(?,?,?,?,?)",
+            )
             .run(
               scope,
               ++revision,

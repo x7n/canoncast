@@ -115,7 +115,7 @@ real approvals, agent execution or external writes are provided.
 
 ### Intake and migration
 
-An empty legacy store receives the initial sample. Incomplete legacy event
+An empty legacy store receives the initial sample. Missing required legacy
 columns stop migration. Back up before upgrading. The schema 2 file format
 retains existing workspace, item and initiative IDs.
 
