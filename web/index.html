@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Canon Cast · Workspace</title>
+  <link rel="stylesheet" href="/web/style.css" />
+  <script type="module" src="/web/app.js"></script>
+  <body>
+    <aside>
+      <strong class="brand"
+        ><svg viewBox="0 0 32 32" width="32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="#3755dc" />
+          <path
+            d="M23 9a10 10 0 1 0 0 14M20 13a5 5 0 1 0 0 6"
+            stroke="white"
+            stroke-width="3"
+            fill="none"
+          /></svg
+        >Canon Cast</strong
+      >
+      <nav aria-label="Workspace">
+        <button data-page="0">⌂　Home</button>
+        <button data-page="1">▤　Knowledge</button>
+        <small>Token analytics</small>
+        <button data-page="2">01　Request</button>
+        <button data-page="3">02　Brief</button>
+        <button data-page="4">03　Plan</button>
+        <button data-page="5">04　Handoff</button>
+        <button data-page="6">◎　Simulation</button>
+      </nav>
+      <footer>Local rehearsal<br />Edits reset on reload</footer>
+    </aside>
+    <div class="workspace">
+      <header>Workspace　 /　 Canon Cast <span>●　Local only</span></header>
+      <main tabindex="-1">
+        <section>
+          <small>Workspace overview</small>
+          <h1>Canon Cast</h1>
+          <p>Build Canon Cast with its own refinement workflow.</p>
+          <article class="hero">
+            <svg
+              id="waves"
+              viewBox="0 0 400 260"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            ></svg>
+            <small>In refinement　 /　 Plugin</small>
+            <h2>Token usage analytics</h2>
+            <p>
+              Turn a request into a cited brief and a plan to share manually
+              with Orca.
+            </p>
+            <button data-page="2">Edit request　→</button>
+          </article>
+          <div class="row">
+            <h2>Workspace knowledge</h2>
+            <button class="link" data-page="1">All sources →</button>
+          </div>
+          <div id="recent"></div>
+        </section>
+        <section hidden>
+          <small>Knowledge　 /　 478f3ac</small>
+          <h1>Project sources</h1>
+          <p>
+            Curated excerpts and summaries from a fixed repository snapshot.
+            Links open GitHub.
+          </p>
+          <div class="docs"></div>
+          <h2>Build history</h2>
+          <div id="history"></div>
+          <button data-page="2">Edit request　→</button>
+        </section>
+        <section hidden>
+          <small>01　 /　 Request</small>
+          <h1>Token usage analytics</h1>
+          <p>
+            Use synthetic text only. Edits stay in this tab until reload. The
+            template keeps its plugin assumptions when you edit.
+          </p>
+          <article>
+            <label>Reviewer problem<textarea id="problem"></textarea></label>
+            <label>Proposed scope<textarea id="scope"></textarea></label>
+            <label>Acceptance case<textarea id="acceptance"></textarea></label>
+          </article>
+          <button data-page="3">Review brief　→</button>
+        </section>
+        <section hidden>
+          <small>02　 /　 Brief</small>
+          <h1>Refinement brief</h1>
+          <article class="notice">
+            <strong>Needs clarification</strong>
+            <p class="questions"></p>
+          </article>
+          <h2>Snapshot assessment</h2>
+          <p>
+            Request and proposal citations refer to this local draft. Proposal
+            fields are suggestions. Verify the scope against the sources below.
+          </p>
+          <article id="assessment"></article>
+          <h2>Project constraints</h2>
+          <div class="docs"></div>
+          <button data-page="4">Edit plan　→</button>
+        </section>
+        <section hidden>
+          <small>03　 /　 Plan</small>
+          <h1>Plan the walkthrough</h1>
+          <p id="goal"></p>
+          <article>
+            <label
+              >Proposed steps<textarea id="plan" rows="8"></textarea>
+            </label>
+          </article>
+          <article class="notice">
+            <strong>Before implementation</strong>
+            <p class="questions"></p>
+          </article>
+          <button data-page="5">Prepare handoff　→</button>
+        </section>
+        <section hidden>
+          <small>04　 /　 Handoff</small>
+          <h1>Share with Orca</h1>
+          <p>
+            Check the full text, then paste it into Orca yourself for design
+            review. Nothing is dispatched. Edits reset on reload.
+          </p>
+          <button id="copy">Copy brief</button>
+          <button id="download" class="secondary">Download .txt</button>
+          <p role="status"></p>
+          <pre id="output"></pre>
+          <button data-page="6">Preview execution　→</button>
+        </section>
+        <section hidden>
+          <small>Simulation only　 /　 No runs</small>
+          <h1>Execution preview</h1>
+          <p>
+            Two possible paths after manual approval. Neither runner is
+            connected.
+          </p>
+          <div class="pair">
+            <article>
+              <h2>Orca</h2>
+              <p>
+                Paste the brief into a supervised session. Ask for a design,
+                resolve questions with the owner and compare revisions.
+              </p>
+            </article>
+            <article>
+              <h2>Lightweight runner</h2>
+              <p>
+                Pass one fixed fixture through a local script. Compare the
+                resulting table with hand totals and return discrepancies for
+                review.
+              </p>
+            </article>
+          </div>
+          <article>
+            <h2>Review &amp; retrospective</h2>
+            <p>
+              Did the design preserve unknown counts? Could a reviewer trace
+              each total? Which clarification would have reduced rework?
+            </p>
+            <strong>Unavailable</strong>　Token usage, timing, cost, review
+            verdict and product impact.
+          </article>
+          <button data-page="5">Back to handoff</button>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

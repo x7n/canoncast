@@ -71,3 +71,29 @@ console.log(invoke(reviewer, preview, context));
 ## Next MVP slice
 
 Add a second synthetic snapshot that resolves the export conflict. Show the changed conclusion with both revisions and test that newly restricted evidence stays hidden. Keep the human decision and the [pilot clearance and measurement gates](docs/pilot.md) in place.
+
+## Preview the Canon Cast workspace
+
+With Node 22+ and `npm ci` complete, run `npm start` and open
+[the local workspace](http://127.0.0.1:4173/). Restart after source changes.
+Stop with Ctrl+C. The loopback server serves a fixed set of files from memory.
+
+1. Check Knowledge against the linked project sources at merge 478f3ac.
+   Links open GitHub on demand and may require repository access. Orca and
+   Codex credits describe the build tools. Dates and revisions identify merges.
+2. Edit the synthetic token analytics request. Check that Brief reflects the
+   change, collapses line breaks within each fact, cites the pilot exclusions
+   and still flags unknown evidence and ownership. This fixed template uses
+   the existing intake and briefing plugins. It cannot infer a new topic,
+   detect arbitrary contradictions or revise the proposed steps for you.
+3. Edit Plan and compare both changes in Handoff. Download the plain text
+   and compare with Copy brief in a local editor. Clipboard access depends
+   on browser permissions. Review before manually pasting into Orca.
+4. Inspect Simulation and reload to reset the tab. Repeat at phone width.
+   No runners, live data, storage backend or telemetry are connected.
+   Clipboard copies and downloaded files survive reload. Use synthetic input only.
+
+This design rehearsal tests whether a reviewer can transfer both edits,
+sources and unresolved decisions in one pass compared with manually assembling
+the demo output and notes. Stop and discard the draft if any blocker or
+citation disappears. No effort or product impact has been measured.
