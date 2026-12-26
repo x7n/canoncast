@@ -10,6 +10,7 @@ import {
   prepare,
   record,
   singleLine,
+  validateCapturedAt,
   workspace,
   type Entry,
 } from "./workspace.js";
@@ -91,6 +92,13 @@ export class Local {
           // Every v1 workspace was a token example. Preserve its ID and current edits.
           for (const { id } of this.db.prepare("SELECT id FROM spaces").all()) {
             const latest = this.latest(String(id));
+            validateCapturedAt(String(latest.captured));
+            if (
+              !Number.isSafeInteger(latest.revision) ||
+              Number(latest.revision) < 1 ||
+              (latest.enabled !== 0 && latest.enabled !== 1)
+            )
+              throw new Invalid();
             for (const item of canon().items) {
               if (item.id === "tokens") {
                 item.draft = validateDraft(JSON.parse(String(latest.draft)));

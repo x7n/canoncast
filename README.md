@@ -138,3 +138,4 @@ plugin separately from access denials.
 The renderer accepts positive safe integer revisions and UTC timestamps ending in Z with seconds or milliseconds.
 Impossible dates and times are rejected. Title checks fold line separators before checking for blank titles and duplicate initiative names.
 Writes that would exceed the safe integer revision range throw Invalid and leave the saved state readable.
+Migration validates the latest legacy capture time, revision and enabled flag before committing. The renderer escapes square brackets in untrusted fields to distinguish generated citations.

@@ -418,3 +418,21 @@ test("revision exhaustion cannot commit an unreadable workspace or item", (t) =>
   assert.equal(unchanged.space.items[0]?.revision, revision);
   assert.deepEqual(unchanged.space.items[0]?.draft, item.draft);
 });
+
+test("unrenderable legacy snapshot metadata rolls back migration", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "canoncast-"));
+  t.after(() => rmSync(dir, { recursive: true }));
+  const path = join(dir, "legacy.sqlite");
+  const db = new DatabaseSync(path);
+  t.after(() => db.close());
+  legacy(db);
+  db.exec("INSERT INTO spaces VALUES('one','Example')");
+  db.prepare(
+    "INSERT INTO revisions VALUES('one',1,'2026-12-25 12:00:00',?,1)",
+  ).run(JSON.stringify(initial));
+  assert.throws(() => new Local(path), /snapshot time/);
+  assert.equal(db.prepare("PRAGMA user_version").get()?.user_version, 1);
+  db.exec("UPDATE revisions SET captured='2026-12-25T12:00:00Z',enabled=2");
+  assert.throws(() => new Local(path), Invalid);
+  assert.equal(db.prepare("PRAGMA user_version").get()?.user_version, 1);
+});

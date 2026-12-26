@@ -62,7 +62,7 @@ function quoted(value: string) {
 }
 function escapeControls(value: string) {
   return value.replace(
-    /[\p{Cc}\p{Bidi_Control}\u2028\u2029]/gu,
+    /[\[\]\p{Cc}\p{Bidi_Control}\u2028\u2029]/gu,
     (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"),
   );
 }
@@ -72,6 +72,19 @@ function identifier(value: string) {
     ? value
     : "encoded-" +
         Array.from(value, (c) => c.codePointAt(0)!.toString(16)).join("-");
+}
+export function validateCapturedAt(capturedAt: string) {
+  if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(capturedAt))
+    throw Error("Invalid snapshot time");
+  const timestamp = new Date(capturedAt);
+  if (
+    !Number.isFinite(timestamp.getTime()) ||
+    timestamp.toISOString() !==
+      (capturedAt.length === 20
+        ? capturedAt.slice(0, -1) + ".000Z"
+        : capturedAt)
+  )
+    throw Error("Invalid snapshot time");
 }
 export function prepare(
   draft: typeof initial,
@@ -98,17 +111,7 @@ export function prepare(
       (!Number.isSafeInteger(workspaceRevision) || workspaceRevision < 1))
   )
     throw Error("Invalid snapshot revision");
-  if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(capturedAt))
-    throw Error("Invalid snapshot time");
-  const timestamp = new Date(capturedAt);
-  if (
-    !Number.isFinite(timestamp.getTime()) ||
-    timestamp.toISOString() !==
-      (capturedAt.length === 20
-        ? capturedAt.slice(0, -1) + ".000Z"
-        : capturedAt)
-  )
-    throw Error("Invalid snapshot time");
+  validateCapturedAt(capturedAt);
   const scope = access.scope;
   const sourceId = identifier(
     (contextInfo.sourcePrefix ?? "") + contextInfo.itemId,

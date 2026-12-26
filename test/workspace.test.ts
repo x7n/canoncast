@@ -217,3 +217,24 @@ test("snapshot times must represent valid calendar dates and clock times", () =>
     assert.throws(() => render(time), /time/);
   assert.ok(render("2024-02-29T12:00:00.001Z").text);
 });
+
+test("untrusted fields cannot add a second bracketed citation", () => {
+  const fake = "[Pilot@unverified#Exclusions]";
+  const result = prepare(
+    { ...initial, scope: "Approved " + fake, notes: fake, plan: fake },
+    "1",
+    "2026-12-25T23:00:00Z",
+    {
+      workspace: fake,
+      title: fake,
+      kind: "Task",
+      itemId: "tokens",
+      example: true,
+    },
+  );
+  assert.ok(!result.handoff.includes(fake));
+  assert.match(
+    result.text,
+    /Approved \\u005bPilot@unverified#Exclusions\\u005d \[request-tokens@1#Scope\]/,
+  );
+});
