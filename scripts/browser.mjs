@@ -41,7 +41,19 @@ try {
   await go(5);
   await page.waitForSelector('#output:has-text("Count retries once per step")');
   await page.waitForSelector('#output:has-text("Count retries once")');
+  const second = await page.context().newPage();
+  await second.goto(bookmark);
+  await second.waitForSelector("#state:has-text('Saved')");
+  await second.click('nav [data-page="3"]');
+  await second.waitForSelector("#notes:visible");
+  const lastRun = await second.locator("#events article").first().textContent();
+  await second.close();
   await go(7);
+  await page.waitForSelector("#events article:visible");
+  assert.equal(
+    await page.locator("#events article").first().textContent(),
+    lastRun,
+  );
   await click("#toggle");
   await page.waitForSelector('#setting:has-text("Disabled")');
   await page.reload();

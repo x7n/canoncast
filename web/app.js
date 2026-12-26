@@ -173,6 +173,7 @@ $("#create").onclick = () =>
 $("#toggle").onclick = () => act(async () => update(await api("toggle")));
 async function show(page) {
   await save();
+  if (page === 7) update(await api("open"));
   status.textContent = "";
   $("#goal").textContent =
     "Scope · " + (current.draft.scope.trim() || "Unknown");
