@@ -56,7 +56,7 @@ createServer(async (req, res) => {
         req.setEncoding("utf8");
         for await (const part of req) {
           raw += part;
-          if (raw.length > 300000) throw new Invalid();
+          if (raw.length > 310000) throw new Invalid();
         }
         const input = JSON.parse(raw);
         if (!input || typeof input !== "object") throw new Invalid();

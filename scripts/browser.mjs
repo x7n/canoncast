@@ -87,6 +87,25 @@ try {
       );
     }
   }
+  const saved = await page.evaluate(async () => {
+    const id = location.hash.slice(1);
+    async function request(action, fields = {}) {
+      const response = await fetch("/api", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, action, ...fields }),
+      });
+      return response.json();
+    }
+    const { revision, draft } = await request("open");
+    const boundary = Object.fromEntries(
+      Object.keys(draft).map((key) => [key, "\u001f".repeat(10000)]),
+    );
+    const result = await request("save", { revision, draft: boundary });
+    await request("save", { revision: result.revision, draft });
+    return result.draft.notes.length;
+  });
+  assert.equal(saved, 10000);
   console.log("passed", page.url(), name);
 } finally {
   await browser.close();
