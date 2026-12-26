@@ -199,3 +199,21 @@ test("snapshot metadata cannot inject handoff sections or terminal controls", ()
     /revision/,
   );
 });
+
+test("snapshot times must represent valid calendar dates and clock times", () => {
+  const render = (time: string) =>
+    prepare(initial, "1", time, {
+      workspace: "Example",
+      title: "Review",
+      kind: "Task",
+      itemId: "item",
+      example: false,
+    });
+  for (const time of [
+    "2026-02-30T12:00:00Z",
+    "2026-13-01T25:61:61Z",
+    "2026-12-31T24:00:00Z",
+  ])
+    assert.throws(() => render(time), /time/);
+  assert.ok(render("2024-02-29T12:00:00.001Z").text);
+});

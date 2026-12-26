@@ -353,3 +353,21 @@ test("missing legacy settings stop upgrade before any schema or data changes", (
     undefined,
   );
 });
+
+test("line separators cannot disguise a duplicate initiative or empty title", (t) => {
+  const app = new Local(":memory:");
+  t.after(() => app.close());
+  const { id } = app.request({ action: "create", name: "Titles" });
+  const add = (title: string, revision: number, kind = "Initiative") =>
+    app.request({
+      action: "add",
+      id,
+      revision,
+      intake: { ...intake, title, kind },
+    });
+  add("Release plan", 1);
+  for (const separator of ["\u0085", "\u2028", "\u2029", "\x1c", "\n"]) {
+    assert.throws(() => add("Release" + separator + "plan", 2), Invalid);
+    assert.throws(() => add(separator, 2, "Task"), Invalid);
+  }
+});

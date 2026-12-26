@@ -9,6 +9,7 @@ import {
   initial,
   prepare,
   record,
+  singleLine,
   workspace,
   type Entry,
 } from "./workspace.js";
@@ -289,10 +290,10 @@ export class Local {
             const draft = validateDraft(input.draft);
             if (
               item.id !== "tokens" &&
-              (item.title === item.draft.problem.trim() ||
+              (singleLine(item.title) === singleLine(item.draft.problem) ||
                 item.title === "Untitled work")
             )
-              item.title = draft.problem.trim() || "Untitled work";
+              item.title = singleLine(draft.problem) || "Untitled work";
             item.draft = draft;
             item.revision++;
             item.capturedAt = now();
@@ -326,7 +327,7 @@ export class Local {
                 (input.consumeIntake === true &&
                   space.intake.parent &&
                   !parent) ||
-                !title.trim() ||
+                !singleLine(title) ||
                 !kind ||
                 (parent && !groups.Work.some((k) => k === kind))
               )
@@ -336,8 +337,8 @@ export class Local {
                 space.items.some(
                   (i) =>
                     i.kind === kind &&
-                    i.title.toLowerCase().replace(/\s+/g, " ") ===
-                      title.trim().toLowerCase().replace(/\s+/g, " "),
+                    singleLine(i.title).toLowerCase().replace(/\s+/g, " ") ===
+                      singleLine(title).toLowerCase().replace(/\s+/g, " "),
                 )
               )
                 throw new Invalid();

@@ -51,10 +51,11 @@ const grant: Grant = {
   allowed: ["snapshot.read", "brief.render"],
 };
 // Keep each ticket fact on a single line in the line-oriented brief.
+export function singleLine(value: string) {
+  return value.replace(/[\n-\r\x1c-\x1e\u0085\u2028\u2029]+/g, " ").trim();
+}
 function statement(value: string) {
-  return escapeControls(
-    value.trim().replace(/[\n-\r\x1c-\x1e\u0085\u2028\u2029]+/g, " "),
-  );
+  return escapeControls(singleLine(value));
 }
 function quoted(value: string) {
   return escapeControls(JSON.stringify(value));
@@ -98,6 +99,15 @@ export function prepare(
   )
     throw Error("Invalid snapshot revision");
   if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(capturedAt))
+    throw Error("Invalid snapshot time");
+  const timestamp = new Date(capturedAt);
+  if (
+    !Number.isFinite(timestamp.getTime()) ||
+    timestamp.toISOString() !==
+      (capturedAt.length === 20
+        ? capturedAt.slice(0, -1) + ".000Z"
+        : capturedAt)
+  )
     throw Error("Invalid snapshot time");
   const scope = access.scope;
   const sourceId = identifier(
