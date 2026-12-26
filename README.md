@@ -81,7 +81,7 @@ checks Host and browser Origin but local programs can access every workspace.
 Only use public-safe synthetic data. No external writes or live connectors.
 
 Create a workspace with **+ New workspace**. Switch with the name menu.
-Each starts with the same example. Bookmark the URL including its workspace
+Each starts with the same example. Repeated spaces in names collapse to one. Bookmark the URL including its workspace
 ID to reopen it. Save before closing and wait for Saved. Navigating within
 the app also saves. Each field allows 10,000 UTF-16 units. If another tab
 saved first, copy your edits elsewhere, reload and reconcile manually.

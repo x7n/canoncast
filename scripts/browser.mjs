@@ -4,7 +4,8 @@ const { chromium } = await import(
 import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "chrome" });
 try {
-  const page = await browser.newPage();
+  const context = await browser.newContext();
+  const page = await context.newPage();
   page.on("pageerror", console.error);
   page.setDefaultTimeout(4000);
   const click = (s) => page.click(s);

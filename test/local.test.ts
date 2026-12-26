@@ -61,7 +61,9 @@ test("invalid or stale changes roll back and a failed render can be retried", (t
   const app = new Local(":memory:");
   t.after(() => app.close());
   const { id } = app.request({ action: "create", name: "A" });
+  app.request({ action: "create", name: "Review A" });
   for (const input of [
+    { action: "create", name: "Review  A" },
     { action: "save", id, revision: 1, draft: {} },
     { action: "toggle", id, revision: 0 },
     { action: "open", id: "missing" },

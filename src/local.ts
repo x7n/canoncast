@@ -72,19 +72,20 @@ export class Local {
     return this.transaction(() => {
       const spaces = () =>
         this.db.prepare("SELECT id,name FROM spaces ORDER BY rowid").all();
-      const { action, name } = input;
+      const { action } = input;
       if (action === "list") return { spaces: spaces() };
       let id = input.id;
       if (action === "create") {
+        if (typeof input.name !== "string") throw new Invalid();
+        const name = input.name.trim().replace(/ +/g, " ");
         if (
-          typeof name !== "string" ||
-          !name.trim() ||
+          !name ||
           name.length > 48 ||
           /[\x00-\x1f]/.test(name) ||
-          this.db.prepare("SELECT 1 FROM spaces WHERE name=?").get(name.trim())
+          this.db.prepare("SELECT 1 FROM spaces WHERE name=?").get(name)
         )
           throw new Invalid();
-        id = this.create(name.trim());
+        id = this.create(name);
       }
       if (typeof id !== "string") throw new Invalid();
       const scope = id;
