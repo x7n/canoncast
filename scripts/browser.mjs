@@ -9,7 +9,9 @@ try {
   page.setDefaultTimeout(4000);
   const click = (s) => page.click(s);
   const go = (n) => click('nav [data-page="' + n + '"]');
-  await page.goto("http://127.0.0.1:4174/");
+  await page.goto("http://127.0.0.1:4174/#missing");
+  await page.waitForSelector('#error:has-text("Workspace unavailable")');
+  await click("#error button");
   await page.waitForSelector('#name:has-text("Canon Cast")');
   const home = page.url();
   const name = "Synthetic review " + Date.now();

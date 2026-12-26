@@ -32,7 +32,7 @@ locally. Its remote, daemon and signed pipeline attestations are optional upstre
 infrastructure we do not install or claim here. We use a separate ephemeral
 Codex reviewer and live GitHub state. No hooks or new CI credentials are needed.
 
-1. Use Node 22+, Git with authenticated origin, GitHub CLI and an existing
+1. Use Node 22.17+ on 22.x or 24+, Git with authenticated origin, GitHub CLI and an existing
    authorized OpenAI Codex CLI login. Review sends the committed text diff to
    OpenAI. Inspect for sensitive content first. Stop if access is unapproved.
    Run only trusted tooling. For external changes use a trusted copy of the

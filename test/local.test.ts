@@ -18,6 +18,12 @@ test("workspace revisions, grants and events survive restart independently", (t)
   });
   const { id } = app.request({ action: "create", name: "Alpha" });
   const other = app.request({ action: "create", name: "Beta" });
+  for (const space of [id, other.id]) {
+    const first = app.request({ action: "run", id: space, revision: 1 });
+    assert.ok(
+      first.result?.handoff.includes(`Workspace ${space} · revision 1`),
+    );
+  }
   const draft = {
     ...initial,
     notes: "Check totals",

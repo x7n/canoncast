@@ -18,7 +18,7 @@ For future contributors and agents, keep owner requirements separate from design
 
 ## Run the rehearsal
 
-Install Node.js 22 or newer with npm. From the repository root run
+Install Node.js 22.17+ on 22.x or 24+ with npm. From the repository root run
 
 ```sh
 npm ci
@@ -74,7 +74,7 @@ Add a second synthetic snapshot that resolves the export conflict. Show the chan
 
 ## Preview the Canon Cast workspace
 
-With Node 22.17+ (built-in experimental SQLite) and `npm ci` complete, run `npm start` and open
+With Node 22.17+ on 22.x or 24+ (built-in experimental SQLite) and `npm ci` complete, run `npm start` and open
 [the local workspace](http://127.0.0.1:4174/). Restart after source changes.
 Stop with Ctrl+C. Use a trusted single-user machine. The loopback API
 checks Host and browser Origin but local programs can access every workspace.

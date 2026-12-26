@@ -72,8 +72,16 @@ async function perform(work) {
     if (current) {
       $("#spaces").value = current.id;
       history.replaceState(null, "", "#" + current.id);
-    } else
+    } else {
       for (const element of all("header,aside,main")) element.hidden = true;
+      const retry = document.createElement("button");
+      retry.textContent = "Open default workspace";
+      retry.onclick = () => {
+        history.replaceState(null, "", "/");
+        location.reload();
+      };
+      $("#error").append(" ", retry);
+    }
   }
 }
 window.onbeforeunload = (event) => {
@@ -139,6 +147,7 @@ async function openSpace(action, params) {
   await show(0);
 }
 window.onhashchange = (event) => {
+  if (!current) return location.reload();
   const id = new URL(event.newURL).hash.slice(1);
   act(() => openSpace("open", { id: id || current.spaces[0].id }));
 };
@@ -224,8 +233,8 @@ $("#download").onclick = () => {
 };
 act(async () => {
   const { spaces } = await api("list");
-  const id =
-    spaces.find((space) => space.id === location.hash.slice(1))?.id ??
-    spaces[0].id;
+  const id = location.hash.slice(1) || spaces[0].id;
+  if (!spaces.some((space) => space.id === id))
+    throw Error("Workspace unavailable in this data directory.");
   await openSpace("open", { id });
 });
