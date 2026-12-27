@@ -22,6 +22,9 @@ test("the pause and single accepted choice survive restart and retries", (t) => 
   const second = new DecisionGate(path);
   assert.deepEqual(first.view(runId, reviewer), fixture);
   assert.equal(first.view(runId, "other"), undefined);
+  const nested = JSON.parse("[".repeat(100000) + "0" + "]".repeat(100000));
+  assert.equal(first.resolve(nested, reviewer), "invalid");
+  assert.equal(first.resolve({ ...answer, option: nested }, reviewer), "invalid");
   assert.equal(first.resolve(answer, "other"), "unauthorized");
   assert.equal(first.resolve({ ...answer, reviewer }, "other"), "invalid");
   for (const change of [

@@ -144,6 +144,7 @@ export class DecisionGate {
 
   // Only the trusted workflow creates or revises requests.
   pause(input: unknown) {
+    if (!validRequest(input)) throw Error("Invalid decision request");
     const request = structuredClone(input);
     if (!validRequest(request)) throw Error("Invalid decision request");
     this.write(() => {
@@ -165,7 +166,9 @@ export class DecisionGate {
   }
 
   resolve(input: unknown, actor: string) {
-    const resolution = structuredClone(input);
+    if (!validResolution(input)) return "invalid";
+    const { version, runId, decisionId, revision, option } = input;
+    const resolution = { version, runId, decisionId, revision, option };
     if (!validResolution(resolution)) return "invalid";
     return this.write<
       "stale" | "invalid" | "unauthorized" | "duplicate" | "resumed"

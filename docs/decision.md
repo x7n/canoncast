@@ -22,7 +22,7 @@ try {
 }
 ```
 
-Use plain JSON matching the [waiting fixture](../fixtures/waiting-run.json) and resolution above. Both payloads have exact fields. IDs, reviewer, option tokens and evidence revisions use 1–128 ASCII letters, digits, dots, underscores or hyphens. Supply a nonblank question, at least two distinct options and one or more revision-pinned references.
+Pass parsed JSON values. The gate checks the shallow response shape before copying any fields. Use plain JSON matching the [waiting fixture](../fixtures/waiting-run.json) and resolution above. Both payloads have exact fields. IDs, reviewer, option tokens and evidence revisions use 1–128 ASCII letters, digits, dots, underscores or hyphens. Supply a nonblank question, at least two distinct options and one or more revision-pinned references.
 
 Only a trusted workflow may pause a run. Use unique run IDs within a dedicated local database. Start at revision 1. While waiting, increment by one for any change including new evidence or a reviewer change, keeping the decision ID fixed. The workflow must track freshness and submit changes before accepting further responses. Identical current requests are harmless retries. Other conflicts and malformed requests throw.
 
