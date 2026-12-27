@@ -1,0 +1,13 @@
+{
+  "status": "waiting",
+  "request": {
+    "version": 1,
+    "runId": "run-1",
+    "decisionId": "scope",
+    "revision": 1,
+    "question": "Which export scope should the brief describe?",
+    "options": ["editors", "viewers"],
+    "evidence": [{"id": "ticket", "revision": "3"}, {"id": "note", "revision": "2"}],
+    "reviewer": "reviewer-1"
+  }
+}

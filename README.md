@@ -11,6 +11,7 @@ This repository contains product discovery and a runnable rehearsal of one read-
 | [Product direction](docs/product.md) | Owner requirements, team workflows and three illustrative scenarios |
 | [Architecture notes](docs/architecture.md) | Design constraints, proposed boundaries, assurance and replaceable workflows |
 | [MVP and pilot](docs/pilot.md) | Read-only refinement brief, four-week evaluation, decision gates and roadmap |
+| [Local decision gate](docs/decision.md) | Waiting run fixture, reviewer access and durable resolution |
 
 **Recommended next step** — In week one, convene one pod, choose a Jira queue and reconstruct five recent refinement decisions from approved snapshots. Agree on the readiness rubric and baseline before generating any briefs.
 
